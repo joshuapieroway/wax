@@ -84,13 +84,15 @@ with a crawler user agent to recover the year.
 
 ## Theming
 
-Wax ships four dark palettes — **Ember** (default), **Midnight**, **Orchid**, and
-**Rosé** — switchable under **Settings → Theme**. Each one defines the same set of
-MD3 tokens, so every surface, accent, and rating tone follows the choice.
+Wax ships eight curated dark palettes — **Mint**, **Sky**, **Violet**, **Rose**,
+**Amber**, **Lagoon**, **Coral**, and **Graphite** — plus a **System colors** mode
+that follows the phone's Material You wallpaper palette. Each preset defines the
+same set of MD3 tokens, so every surface, accent, and rating tone follows the
+choice.
 
 The default tokens live in `src/styles.css`; the palette definitions and runtime
-application live in `src/lib/theme.ts`. The selected theme is saved under the
-`wax.theme.v1` `localStorage` key.
+application live in `src/lib/theme.ts`. The appearance choice is saved under the
+`wax.color-mode` and `wax.color-theme` `localStorage` keys.
 
 Ratings paint themselves from `scoreTone()` in `src/lib/utils.ts`: each score maps
 to a hue, and the control uses a soft background, matching-hue text, and a glow
