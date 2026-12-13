@@ -16,6 +16,7 @@ export const WAX_THEMES = [
   { id: "rose", name: "Rose", accent: "#ffb3c0", secondary: "#e7bcc4", tertiary: "#f3c3a2" },
   { id: "amber", name: "Amber", accent: "#f3c77e", secondary: "#d9c5a7", tertiary: "#c5e2a9" },
   { id: "lagoon", name: "Lagoon", accent: "#8bd5e8", secondary: "#a6c8ce", tertiary: "#b4c7f5" },
+  { id: "coral", name: "Coral", accent: "#ffb4a2", secondary: "#e9b8b0", tertiary: "#f0c7a6" },
   { id: "graphite", name: "Graphite", accent: "#d4d4dc", secondary: "#b7b7c0", tertiary: "#e8e8ee" },
 ] as const satisfies readonly WaxTheme[];
 

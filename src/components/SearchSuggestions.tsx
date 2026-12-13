@@ -58,7 +58,7 @@ export function SearchSuggestions({
     <div
       role="region"
       aria-label="Search suggestions"
-      className="absolute right-0 top-full z-50 mt-2 w-[calc(100vw-8.5rem)] max-w-[340px] overflow-hidden rounded-[20px] border border-white/8 bg-surface-container-high/95 p-1.5 shadow-m3-3 backdrop-blur-2xl"
+      className="absolute right-0 top-full z-50 mt-2 w-[calc(100vw-8.5rem)] max-w-[340px] overflow-hidden rounded-[20px] border border-white/8 bg-surface-container-high/95 p-1.5 shadow-m3-3 backdrop-blur-2xl max-sm:fixed max-sm:left-3 max-sm:right-3 max-sm:top-[calc(var(--safe-top)+72px)] max-sm:mt-1 max-sm:w-auto max-sm:max-w-none"
     >
       <div className="max-h-[min(60vh,420px)] overflow-y-auto overscroll-contain">
         {empty ? (

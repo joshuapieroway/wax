@@ -196,7 +196,7 @@ export function SettingsSectionContent({
               </span>
             </div>
 
-            <div className="mt-3 grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-7">
+            <div className="mt-3 grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-8">
               {WAX_THEMES.map((theme) => {
                 const selected = !systemColors && theme.id === themeId;
                 return (
