@@ -25,7 +25,7 @@ import {
   Link,
   LoaderCircle,
 } from "lucide-react";
-import type { Album, AlbumFormat, Track } from "../types";
+import { ALBUM_FORMATS, type Album, type AlbumFormat, type Track } from "../types";
 import {
   cn,
   formatDuration,
@@ -79,7 +79,6 @@ const accents = [
   "#9aa8a5",
 ];
 
-const formats: AlbumFormat[] = ["Vinyl", "CD", "Cassette", "Digital"];
 const currentYear = new Date().getFullYear();
 
 function trackToDraft(track: Track): TrackDraft {
@@ -243,14 +242,16 @@ export function CreateAlbumPage({
     if (!title.trim()) next.title = "Give the album a title.";
     if (!artist.trim()) next.artist = "Who made it?";
     const parsedYear = Number(year);
-    if (!Number.isFinite(parsedYear) || parsedYear < 1900 || parsedYear > currentYear + 1) {
-      next.year = `Enter a year between 1900 and ${currentYear + 1}.`;
+    if (
+      !Number.isInteger(parsedYear) ||
+      parsedYear < 1900 ||
+      parsedYear > currentYear + 1
+    ) {
+      // The Rust record stores the year as an integer, so a decimal would make
+      // the whole save fail once it reaches SQLite.
+      next.year = `Enter a whole year between 1900 and ${currentYear + 1}.`;
     }
-    tracks.forEach((track) => {
-      if (track.title.trim() && !track.duration.trim()) {
-        // Duration is optional — an empty runtime is stored as zero.
-      }
-    });
+    // Duration is optional — an empty runtime is stored as zero.
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -287,6 +288,9 @@ export function CreateAlbumPage({
     setSaving(true);
     try {
       await onSave(album);
+    } catch {
+      // The library layer has already surfaced the failure; keep the form
+      // open with the user's input so they can try again.
     } finally {
       setSaving(false);
     }
@@ -550,7 +554,7 @@ export function CreateAlbumPage({
                 Format
               </span>
               <div className="flex flex-wrap gap-2">
-                {formats.map((item) => (
+                {ALBUM_FORMATS.map((item) => (
                   <button
                     key={item}
                     type="button"

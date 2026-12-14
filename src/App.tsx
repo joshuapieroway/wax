@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Disc3, RefreshCw } from "lucide-react";
+import { listen } from "@tauri-apps/api/event";
 import type { Album, Toast, View } from "./types";
-import { plural } from "./lib/utils";
+import { plural, isTauriRuntime } from "./lib/utils";
 import {
   deleteAlbum,
   exportLibrary,
@@ -111,6 +112,23 @@ export default function App() {
 
   useEffect(() => {
     void load();
+  }, [load]);
+
+  // Another device pushed changes through the sync host: refresh in place.
+  useEffect(() => {
+    if (!isTauriRuntime()) return;
+    let disposed = false;
+    let unlisten: (() => void) | undefined;
+    void listen("library-changed", () => void load())
+      .then((stop) => {
+        if (disposed) stop();
+        else unlisten = stop;
+      })
+      .catch(() => {});
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
   }, [load]);
 
   useEffect(() => {
@@ -228,6 +246,18 @@ export default function App() {
       return;
     }
 
+    // Saving a form shows the album instead of the form: replace the editor
+    // entry so Back returns to where the editor was opened from rather than
+    // resurrecting a blank form.
+    const leavingForm =
+      current?.wax &&
+      (current.view.name === "create" || current.view.name === "edit") &&
+      view.name === "album";
+    if (leavingForm) {
+      history.replaceState(state, "");
+      return;
+    }
+
     history.pushState(state, "");
   }, [view, settingsOpen]);
 
@@ -244,6 +274,7 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (settingsOpen) return;
       const target = event.target as HTMLElement | null;
       const typing =
         target?.tagName === "INPUT" ||
@@ -256,7 +287,7 @@ export default function App() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [openAdd]);
+  }, [openAdd, settingsOpen]);
 
   const handleSearch = useCallback(
     (value: string) => {
@@ -283,20 +314,23 @@ export default function App() {
 
   const handleSaveAlbum = async (album: Album) => {
     const exists = albums.some((entry) => entry.id === album.id);
-    const next = exists
-      ? albums.map((entry) => (entry.id === album.id ? album : entry))
-      : [album, ...albums];
-    setAlbums(next);
     try {
       await saveAlbum(album);
-      setView({ name: "album", albumId: album.id });
-      pushToast(exists ? "Album changes saved." : `"${album.title}" added to your shelf.`);
     } catch (error) {
+      // Leave the library untouched when the write fails: showing a record
+      // that was never persisted is worse than keeping the form open.
       pushToast(
         error instanceof Error ? error.message : "Could not save that album.",
       );
       throw error;
     }
+    setAlbums((current) =>
+      exists
+        ? current.map((entry) => (entry.id === album.id ? album : entry))
+        : [album, ...current],
+    );
+    setView({ name: "album", albumId: album.id });
+    pushToast(exists ? "Album changes saved." : `"${album.title}" added to your shelf.`);
   };
 
   const handleRateAlbum = (albumId: string, rating: number) => {
@@ -307,6 +341,10 @@ export default function App() {
       current.map((entry) => (entry.id === albumId ? updated : entry)),
     );
     void saveAlbum(updated).catch(() => {
+      // Roll back only if no newer rating replaced this optimistic update.
+      setAlbums((current) =>
+        current.map((entry) => (entry === updated ? album : entry)),
+      );
       pushToast("That rating could not be saved.");
     });
     pushToast(
@@ -330,6 +368,9 @@ export default function App() {
       current.map((entry) => (entry.id === albumId ? updated : entry)),
     );
     void saveAlbum(updated).catch(() => {
+      setAlbums((current) =>
+        current.map((entry) => (entry === updated ? album : entry)),
+      );
       pushToast("That song rating could not be saved.");
     });
     pushToast(
@@ -348,11 +389,14 @@ export default function App() {
         label: "Undo",
         run: () => {
           setAlbums((current) => [album, ...current.filter((entry) => entry.id !== album.id)]);
-          void saveAlbum(album).catch(() => pushToast("Could not restore that album."));
+          void saveAlbum(album).catch(() => {
+            setAlbums((current) => current.filter((entry) => entry.id !== album.id));
+            pushToast("Could not restore that album.");
+          });
         },
       });
     } catch {
-      setAlbums((current) => [album, ...current]);
+      setAlbums((current) => [album, ...current.filter((entry) => entry.id !== album.id)]);
       pushToast("Could not delete that album.");
     }
   };
@@ -393,24 +437,26 @@ export default function App() {
   const handleExport = useCallback(async () => {
     if (albums.length === 0) return;
     try {
-      const name = await exportLibrary(albums);
+      // Read back from storage so the export carries the per-album sync stamps.
+      const latest = await loadAlbums();
+      const name = await exportLibrary(latest);
       pushToast(name ? `Library exported to ${name}.` : "Library exported.");
     } catch {
       pushToast("Could not export your library.");
     }
-  }, [albums, pushToast]);
+  }, [albums.length, pushToast]);
 
   const handleImport = useCallback(
     async (file: File) => {
       setImporting(true);
       try {
         const imported = parseLibrary(await file.text());
-        await importLibrary(imported);
-        setAlbums(imported);
+        const merged = await importLibrary(imported);
+        setAlbums(merged);
         pushToast(
           imported.length === 0
-            ? "Imported an empty library."
-            : `Imported ${plural(imported.length, "album")}.`,
+            ? "That export had no albums."
+            : `Merged ${plural(imported.length, "album")} from that file.`,
         );
       } catch (error) {
         pushToast(

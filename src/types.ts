@@ -1,4 +1,6 @@
-export type AlbumFormat = "Vinyl" | "CD" | "Cassette" | "Digital";
+export const ALBUM_FORMATS = ["Vinyl", "CD", "Cassette", "Digital"] as const;
+
+export type AlbumFormat = (typeof ALBUM_FORMATS)[number];
 
 export interface Track {
   id: string;
@@ -20,6 +22,8 @@ export interface Album {
   rating: number;
   notes: string;
   addedAt: string;
+  /** Last write stamp used by LAN sync (ISO). */
+  updatedAt?: string;
   tracks: Track[];
 }
 

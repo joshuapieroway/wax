@@ -108,7 +108,8 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
 
   const recent = [...albums]
     .sort(
-      (a, b) => new Date(b.addedAt).getTime() - new Date(a.addedAt).getTime(),
+      (a, b) =>
+        (new Date(b.addedAt).getTime() || 0) - (new Date(a.addedAt).getTime() || 0),
     )
     .slice(0, 4);
 
@@ -446,7 +447,9 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
                   {album.title}
                 </p>
                 <p className="truncate text-[9.5px] text-on-surface-variant/40">
-                  Added {formatDate(album.addedAt)}
+                  {formatDate(album.addedAt)
+                    ? `Added ${formatDate(album.addedAt)}`
+                    : "No date"}
                 </p>
               </div>
             </button>

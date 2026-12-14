@@ -33,7 +33,9 @@ function useScoreWheel(
 
       const step = event.deltaY < 0 ? 0.1 : -0.1;
       const next = value > 0 ? clampScore(value + step) : step > 0 ? 1 : 0;
-      if (next > 0) {
+      // Skip writes at the ends of the scale so holding the wheel does not
+      // fire a save (and a toast) for every tick.
+      if (next > 0 && next !== value) {
         onChange(next);
         setDraft(next);
       }
@@ -67,6 +69,7 @@ export function ScoreInput({
   const [focused, setFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const fieldRef = useRef<HTMLLabelElement>(null);
+  const skipBlurCommit = useRef(false);
   const tone = scoreTone(value);
 
   useScoreWheel(fieldRef, value, onChange, (next) =>
@@ -79,8 +82,8 @@ export function ScoreInput({
 
   const commit = (raw: string) => {
     const next = parseScore(raw);
-    onChange(next);
     setDraft(next > 0 ? next.toFixed(1) : "");
+    if (next !== value) onChange(next);
   };
 
   return (
@@ -123,15 +126,22 @@ export function ScoreInput({
         onChange={(event) => setDraft(event.target.value)}
         onBlur={() => {
           setFocused(false);
+          if (skipBlurCommit.current) {
+            skipBlurCommit.current = false;
+            return;
+          }
           commit(draft);
         }}
         onKeyDown={(event) => {
           if (event.key === "Enter") {
             event.preventDefault();
+            skipBlurCommit.current = true;
             commit(draft);
             inputRef.current?.blur();
           }
           if (event.key === "Escape") {
+            event.preventDefault();
+            skipBlurCommit.current = true;
             setDraft(value > 0 ? value.toFixed(1) : "");
             inputRef.current?.blur();
           }
@@ -187,6 +197,7 @@ export function ScoreControl({
   const inputRef = useRef<HTMLInputElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const initialValue = useRef(value);
+  const skipBlurCommit = useRef(false);
   const tone = scoreTone(value);
 
   useScoreWheel(fieldRef, value, onChange, (next) =>
@@ -219,8 +230,8 @@ export function ScoreControl({
 
   const commit = (raw: string) => {
     const next = parseScore(raw);
-    onChange(next);
     setDraft(next > 0 ? next.toFixed(1) : "");
+    if (next !== value) onChange(next);
   };
 
   return (
@@ -257,15 +268,22 @@ export function ScoreControl({
               onChange={(event) => setDraft(event.target.value)}
               onBlur={() => {
                 setFocused(false);
+                if (skipBlurCommit.current) {
+                  skipBlurCommit.current = false;
+                  return;
+                }
                 commit(draft);
               }}
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
                   event.preventDefault();
+                  skipBlurCommit.current = true;
                   commit(draft);
                   inputRef.current?.blur();
                 }
                 if (event.key === "Escape") {
+                  event.preventDefault();
+                  skipBlurCommit.current = true;
                   setDraft(value > 0 ? value.toFixed(1) : "");
                   inputRef.current?.blur();
                 }

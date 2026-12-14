@@ -51,6 +51,9 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
+      // Inside a form the browser would default this to "submit"; callers that
+      // really want a submit button pass type="submit" explicitly.
+      type="button"
       className={cn(
         "press state-layer inline-flex shrink-0 items-center justify-center whitespace-nowrap",
         variants[variant],
@@ -383,12 +386,16 @@ export function Dialog({
 }: DialogProps) {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  // Keep the latest handler without restarting the effect (and stealing focus
+  // back to the panel) every time the parent re-renders.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") onCloseRef.current();
     };
     document.addEventListener("keydown", onKeyDown);
     const timer = window.setTimeout(() => {
@@ -403,7 +410,7 @@ export function Dialog({
       window.clearTimeout(timer);
       previous?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

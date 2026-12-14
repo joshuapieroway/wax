@@ -16,8 +16,9 @@ export function uid(prefix = "id") {
 
 export function formatDuration(seconds: number) {
   if (!Number.isFinite(seconds) || seconds <= 0) return "—";
-  const minutes = Math.floor(seconds / 60);
-  const rest = Math.round(seconds % 60);
+  const total = Math.round(seconds);
+  const minutes = Math.floor(total / 60);
+  const rest = total % 60;
   return `${minutes}:${rest.toString().padStart(2, "0")}`;
 }
 
@@ -35,9 +36,11 @@ export function parseDuration(value: string) {
 }
 
 export function formatTotalDuration(seconds: number) {
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.round((seconds % 3600) / 60);
-  if (hours > 0) return `${hours} hr ${minutes} min`;
+  if (!Number.isFinite(seconds) || seconds <= 0) return "—";
+  const totalMinutes = Math.round(seconds / 60);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  if (hours > 0) return minutes > 0 ? `${hours} hr ${minutes} min` : `${hours} hr`;
   return `${minutes} min`;
 }
 

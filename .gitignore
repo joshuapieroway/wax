@@ -4,6 +4,7 @@ dist-ssr
 *.local
 .DS_Store
 src-tauri/target
+release
 
 # Local signing keys and secrets
 *.jks

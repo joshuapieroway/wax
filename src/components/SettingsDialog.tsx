@@ -48,6 +48,8 @@ export function SettingsDialog({
     useSettingsBrowser();
   const panelRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   const songCount = albums.reduce(
     (total, album) => total + album.tracks.length,
@@ -59,7 +61,7 @@ export function SettingsDialog({
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") onCloseRef.current();
     };
     document.addEventListener("keydown", onKeyDown);
     const timer = window.setTimeout(() => panelRef.current?.focus(), 40);
@@ -68,7 +70,7 @@ export function SettingsDialog({
       window.clearTimeout(timer);
       previous?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   useEffect(() => {
     if (!open) {

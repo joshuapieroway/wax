@@ -64,8 +64,11 @@ export function LibraryPage({
         album.genres.some((genre) => genre.toLowerCase().includes(query)) ||
         album.tracks.some((track) => track.title.toLowerCase().includes(query));
       if (!matchesQuery) return false;
-      if (filter === "rated") return album.rating > 0;
-      if (filter === "unrated") return album.rating === 0;
+      // Cards show albumScore(), which falls back to the song average, so the
+      // filter must use the same score or an album can look rated but filter
+      // as unrated.
+      if (filter === "rated") return albumScore(album) > 0;
+      if (filter === "unrated") return albumScore(album) === 0;
       return true;
     });
 
@@ -73,15 +76,21 @@ export function LibraryPage({
       if (sort === "title") return a.title.localeCompare(b.title);
       if (sort === "artist") return a.artist.localeCompare(b.artist);
       if (sort === "rating") return albumScore(b) - albumScore(a);
-      return new Date(b.addedAt).getTime() - new Date(a.addedAt).getTime();
+      // Missing or malformed dates sort last instead of turning the comparator
+      // into NaN and scrambling the grid.
+      return (
+        (new Date(b.addedAt).getTime() || 0) - (new Date(a.addedAt).getTime() || 0)
+      );
     });
   }, [albums, filter, query, sort]);
 
   const totalSongs = albums.reduce((total, album) => total + album.tracks.length, 0);
-  const ratedAlbums = albums.filter((album) => album.rating > 0);
+  const ratedAlbums = albums.filter((album) => albumScore(album) > 0);
+  const explicitlyScored = albums.filter((album) => album.rating > 0);
   const average =
-    ratedAlbums.length > 0
-      ? ratedAlbums.reduce((total, album) => total + album.rating, 0) / ratedAlbums.length
+    explicitlyScored.length > 0
+      ? explicitlyScored.reduce((total, album) => total + album.rating, 0) /
+        explicitlyScored.length
       : 0;
   const albumsWithSongRatings = albums.filter((album) =>
     album.tracks.some((track) => track.rating > 0),

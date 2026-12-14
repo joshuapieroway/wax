@@ -4,66 +4,23 @@ use std::path::Path;
 use std::sync::Mutex;
 use std::time::Duration;
 
-use rusqlite::{params, Connection};
+use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use tauri::{Manager, State};
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct Track {
-    id: String,
-    title: String,
-    duration: u32,
-    rating: f64,
-}
+mod db;
+mod sync;
+
+use db::Album;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct Album {
-    id: String,
+struct SpotifyTrack {
     title: String,
-    artist: String,
-    year: i32,
-    #[serde(default)]
-    genres: Vec<String>,
-    format: String,
-    label: String,
-    cover: String,
-    accent: String,
-    rating: f64,
-    notes: String,
-    added_at: String,
-    tracks: Vec<Track>,
+    duration: u32,
 }
 
 struct Db(Mutex<Connection>);
-
-fn open_database(app: &tauri::AppHandle) -> Result<Connection, String> {
-    let directory = app
-        .path()
-        .app_data_dir()
-        .map_err(|error| format!("Could not resolve the app data directory: {error}"))?;
-
-    fs::create_dir_all(&directory)
-        .map_err(|error| format!("Could not create the app data directory: {error}"))?;
-
-    let connection = Connection::open(directory.join("wax.sqlite3"))
-        .map_err(|error| format!("Could not open the local library: {error}"))?;
-
-    connection
-        .execute_batch(
-            "PRAGMA journal_mode = WAL;
-             PRAGMA foreign_keys = ON;
-             CREATE TABLE IF NOT EXISTS albums (
-                 id TEXT PRIMARY KEY NOT NULL,
-                 payload TEXT NOT NULL,
-                 updated_at TEXT NOT NULL DEFAULT (datetime('now'))
-             );",
-        )
-        .map_err(|error| format!("Could not prepare the local library: {error}"))?;
-
-    Ok(connection)
-}
 
 #[tauri::command]
 fn get_albums(db: State<'_, Db>) -> Result<Vec<Album>, String> {
@@ -71,56 +28,16 @@ fn get_albums(db: State<'_, Db>) -> Result<Vec<Album>, String> {
         .0
         .lock()
         .map_err(|_| "The local library is locked.".to_string())?;
-
-    let mut statement = connection
-        .prepare("SELECT payload FROM albums")
-        .map_err(|error| format!("Could not read the library: {error}"))?;
-
-    let rows = statement
-        .query_map([], |row| row.get::<_, String>(0))
-        .map_err(|error| format!("Could not query the library: {error}"))?;
-
-    let mut albums = Vec::new();
-    for row in rows {
-        let payload = row.map_err(|error| format!("Could not read an album: {error}"))?;
-        let mut album: Album = serde_json::from_str(&payload)
-            .map_err(|error| format!("An album record is damaged: {error}"))?;
-        if album.genres.is_empty() {
-            if let Ok(legacy) = serde_json::from_str::<serde_json::Value>(&payload) {
-                if let Some(genre) = legacy.get("genre").and_then(|value| value.as_str()) {
-                    album.genres = normalize_genres([genre.to_string()]);
-                }
-            }
-        }
-        albums.push(album);
-    }
-
-    albums.sort_by(|a, b| b.added_at.cmp(&a.added_at));
-    Ok(albums)
+    db::get_albums(&connection)
 }
 
 #[tauri::command]
-fn save_album(db: State<'_, Db>, album: Album) -> Result<(), String> {
-    let payload = serde_json::to_string(&album)
-        .map_err(|error| format!("Could not prepare that album: {error}"))?;
-
+fn save_album(db: State<'_, Db>, album: Album) -> Result<Album, String> {
     let connection = db
         .0
         .lock()
         .map_err(|_| "The local library is locked.".to_string())?;
-
-    connection
-        .execute(
-            "INSERT INTO albums (id, payload, updated_at)
-             VALUES (?1, ?2, datetime('now'))
-             ON CONFLICT(id) DO UPDATE SET
-                 payload = excluded.payload,
-                 updated_at = datetime('now')",
-            params![album.id, payload],
-        )
-        .map_err(|error| format!("Could not save that album: {error}"))?;
-
-    Ok(())
+    db::save_album(&connection, album)
 }
 
 #[tauri::command]
@@ -129,19 +46,75 @@ fn delete_album(db: State<'_, Db>, album_id: String) -> Result<(), String> {
         .0
         .lock()
         .map_err(|_| "The local library is locked.".to_string())?;
-
-    connection
-        .execute("DELETE FROM albums WHERE id = ?1", params![album_id])
-        .map_err(|error| format!("Could not delete that album: {error}"))?;
-
-    Ok(())
+    db::delete_album(&connection, &album_id)
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct SpotifyTrack {
-    title: String,
-    duration: u32,
+/// Merge an imported export with what is already on this device.
+#[tauri::command]
+fn import_library(db: State<'_, Db>, albums: Vec<Album>) -> Result<Vec<Album>, String> {
+    let connection = db
+        .0
+        .lock()
+        .map_err(|_| "The local library is locked.".to_string())?;
+    db::import_library(&connection, albums)
+}
+
+#[tauri::command]
+fn sync_host_start(
+    app: tauri::AppHandle,
+    state: State<'_, sync::SyncState>,
+) -> Result<sync::HostStatus, String> {
+    sync::host_start(&app, state.inner())
+}
+
+#[tauri::command]
+fn sync_host_stop(state: State<'_, sync::SyncState>) {
+    sync::host_stop(state.inner());
+}
+
+#[tauri::command]
+async fn local_network_permission(app: tauri::AppHandle) -> Result<bool, String> {
+    tauri::async_runtime::spawn_blocking(move || sync::ensure_local_network_permission(&app))
+        .await
+        .map_err(|error| format!("Could not check local network access: {error}"))
+}
+
+#[tauri::command]
+fn sync_host_status(
+    app: tauri::AppHandle,
+    state: State<'_, sync::SyncState>,
+) -> sync::HostStatus {
+    sync::host_status(&app, state.inner())
+}
+
+#[tauri::command]
+async fn sync_discover() -> Result<Vec<sync::DiscoveredHost>, String> {
+    tauri::async_runtime::spawn_blocking(sync::discover)
+        .await
+        .map_err(|error| format!("Discovery failed: {error}"))?
+}
+
+#[tauri::command]
+async fn sync_pair(
+    address: String,
+    code: String,
+    device_name: String,
+) -> Result<sync::PairedHost, String> {
+    tauri::async_runtime::spawn_blocking(move || sync::pair(&address, &code, &device_name))
+        .await
+        .map_err(|error| format!("Pairing failed: {error}"))?
+}
+
+#[tauri::command]
+async fn sync_now(
+    app: tauri::AppHandle,
+    address: String,
+    token: String,
+    since: i64,
+) -> Result<sync::SyncReport, String> {
+    tauri::async_runtime::spawn_blocking(move || sync::sync_now(&app, &address, &token, since))
+        .await
+        .map_err(|error| format!("Sync failed: {error}"))?
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -194,7 +167,7 @@ fn tidy_genre(value: &str) -> String {
     result
 }
 
-fn normalize_genres<I>(values: I) -> Vec<String>
+pub(crate) fn normalize_genres<I>(values: I) -> Vec<String>
 where
     I: IntoIterator<Item = String>,
 {
@@ -762,17 +735,28 @@ fn export_library(app: tauri::AppHandle, contents: String) -> Result<String, Str
 pub fn run() {
     tauri::Builder::default()
         .setup(|app| {
-            let connection = open_database(app.handle())
+            let path = db::database_path(app.handle())
+                .map_err(|error| format!("Wax could not start: {error}"))?;
+            let connection = db::open_path(&path)
                 .map_err(|error| format!("Wax could not start: {error}"))?;
             app.manage(Db(Mutex::new(connection)));
+            app.manage(sync::SyncState::default());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             get_albums,
             save_album,
             delete_album,
+            import_library,
             import_spotify_album,
-            export_library
+            export_library,
+            sync_host_start,
+            sync_host_stop,
+            sync_host_status,
+            local_network_permission,
+            sync_discover,
+            sync_pair,
+            sync_now
         ])
         .run(tauri::generate_context!())
         .expect("error while running Wax");

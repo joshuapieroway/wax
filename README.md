@@ -5,7 +5,7 @@ care about. Every score is a single decimal from **1.0** to **10.0** — no star
 no half-points, no ambiguity.
 
 Wax is built with Tauri 2, React 19, TypeScript, and Tailwind CSS v4, with a
-dark Material Design 3 interface and four switchable color themes.
+dark Material Design 3 interface and eight switchable color themes.
 
 ## Highlights
 
@@ -28,7 +28,7 @@ dark Material Design 3 interface and four switchable color themes.
 | Styling    | Tailwind CSS v4 + Material Design 3 tokens          |
 | Icons      | lucide-react                                        |
 | Storage    | SQLite via `rusqlite` (browser dev: `localStorage`) |
-| Networking | `ureq` for Spotify import in the Rust backend       |
+| Networking | `ureq` for Spotify import; `tiny_http` + UDP for LAN sync |
 
 ## Commands
 
@@ -70,6 +70,48 @@ Imported artwork is downloaded and re-encoded as a compressed WebP data URL so
 the library stays self-contained. If the download fails, the remote cover URL is
 kept as a fallback.
 
+## Syncing with your phone
+
+Wax can keep the desktop library and the Android app in step over your own
+Wi-Fi. There is no cloud account and nothing leaves the local network; if you
+never turn it on, the app behaves exactly as before.
+
+1. On the computer, open **Settings → Sync** and turn on **Share this library**.
+   The panel shows a six-digit pairing code, the computer's Wi-Fi address, and
+   the paired-device count.
+2. On the phone, open **Settings → Sync**, tap **Find my PC**, pick the computer,
+   and type the code. Pairing is needed once per computer. Android 17+ asks for
+   nearby-device access the first time (its local-network permission); allow it
+   so Wax can reach the computer.
+3. After that, tap **Sync now** whenever you want to exchange changes. Each run
+   sends only records this device changed and pulls back everything the
+   computer has recorded since the last run.
+
+If discovery cannot find the computer (some Wi-Fi networks drop broadcasts),
+type the address shown on the computer into **PC address** on the phone.
+
+Only one request per sync is made: `POST /v1/sync` carries the dirty albums and
+deletions, and the computer replies with the changes the phone has not applied
+yet. Pairing uses `POST /v1/pair`; discovery uses a UDP broadcast on port
+`47822`. The HTTP port is `47821`, so allow both through the computer's firewall
+(and keep both devices on the same subnet).
+
+Files are merged per album, last write wins, using each record's `updatedAt`
+stamp. A deletion is kept as a tombstone and beats any older copy of that album;
+saving the album again clears the tombstone. Two devices editing different
+tracks of the same album while offline is still one album-level choice: the
+later save wins. The phone remembers the computer's change position, so a
+dropped connection replays rather than skips records, and merging the same
+record twice is harmless.
+
+The pairing token and change position live in the phone's `localStorage` under
+`wax.sync.peers.v1`; the computer stores paired tokens in its SQLite database.
+
+The Android build declares Android's `ACCESS_LOCAL_NETWORK` permission in the
+generated `src-tauri/gen/android/app/src/main/AndroidManifest.xml`. Android 17
+blocks local sockets without it, so add it back if you regenerate the Android
+project.
+
 ## Spotify import
 
 - **Desktop:** the `import_spotify_album` Tauri command fetches the album embed
@@ -108,5 +150,7 @@ src/
   lib/            # api bridge, Spotify parsing, score helpers, utilities
   styles.css      # Tailwind + MD3 theme tokens
 src-tauri/
-  src/lib.rs      # SQLite commands + Spotify import
+  src/db.rs       # SQLite storage, schema migration, last-write-wins merge
+  src/sync.rs     # LAN host, discovery, pairing, and the phone's sync client
+  src/lib.rs      # Tauri commands + Spotify import
 ```

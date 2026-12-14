@@ -23,8 +23,9 @@ export function AlbumCover({
   iconSize = 22,
   style,
 }: AlbumCoverProps) {
-  const [failed, setFailed] = useState(false);
-  const showImage = Boolean(cover) && !failed;
+  const [failedCover, setFailedCover] = useState<string | null>(null);
+  // Remember which source failed so replacing the artwork retries the new one.
+  const showImage = Boolean(cover) && failedCover !== cover;
 
   return (
     <div
@@ -41,7 +42,7 @@ export function AlbumCover({
           alt={`${title} by ${artist}`}
           className="h-full w-full object-cover"
           draggable={false}
-          onError={() => setFailed(true)}
+          onError={() => setFailedCover(cover ?? null)}
         />
       ) : (
         <div

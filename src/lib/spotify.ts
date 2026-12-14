@@ -24,8 +24,11 @@ function hexChannel(value: unknown) {
 
 function parseAccent(visual: Record<string, unknown> | undefined) {
   const background = visual?.backgroundBase as Record<string, unknown> | undefined;
-  if (!background) return "#f2a878";
-  return `#${hexChannel(background.red)}${hexChannel(background.green)}${hexChannel(background.blue)}`;
+  const channels = [background?.red, background?.green, background?.blue].map(Number);
+  if (!background || channels.some((channel) => !Number.isFinite(channel))) {
+    return "#f2a878";
+  }
+  return `#${channels.map(hexChannel).join("")}`;
 }
 
 function parseCover(visual: Record<string, unknown> | undefined) {

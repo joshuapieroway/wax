@@ -1,18 +1,38 @@
-import { useState, type ReactNode, type RefObject } from "react";
+import { useCallback, useEffect, useState, type ReactNode, type RefObject } from "react";
 import {
   Check,
   Download,
   HardDrive,
   Info,
+  Laptop,
+  Loader2,
   Palette,
+  RefreshCw,
   Search,
   SlidersHorizontal,
+  Smartphone,
   Upload,
   X,
 } from "lucide-react";
 import type { Album } from "../types";
 import { cn, plural } from "../lib/utils";
 import { WAX_THEMES, type WaxThemeId } from "../lib/theme";
+import {
+  discoverHosts,
+  ensureLocalNetworkPermission,
+  hostStatus,
+  isAndroidApp,
+  pairHost,
+  readPeers,
+  startHost,
+  stopHost,
+  syncNow,
+  writePeers,
+  type DiscoveredHost,
+  type HostStatus,
+  type PairedPeer,
+} from "../lib/sync";
+import { isTauriRuntime } from "../lib/utils";
 import { Button, Switch } from "./ui";
 
 export const SETTINGS_SECTIONS = [
@@ -77,6 +97,29 @@ export const SETTINGS_SECTIONS = [
       "library",
       "device",
       "local",
+    ],
+  },
+  {
+    id: "sync",
+    label: "Sync",
+    description: "Keep this library in step with another device.",
+    group: "Library",
+    icon: RefreshCw,
+    keywords: [
+      "sync",
+      "pair",
+      "pairing",
+      "phone",
+      "computer",
+      "pc",
+      "wifi",
+      "wi-fi",
+      "lan",
+      "network",
+      "device",
+      "transfer",
+      "host",
+      "mirror",
     ],
   },
   {
@@ -307,7 +350,7 @@ export function SettingsSectionContent({
           </SettingRow>
           <SettingRow
             label="Import library"
-            description="Load albums from a wax-library.json export. Replaces what is on this device."
+            description="Load albums from a wax-library.json export. Newer copies win."
           >
             <Button
               variant="ghost"
@@ -331,6 +374,27 @@ export function SettingsSectionContent({
             />
           </SettingRow>
         </SettingsCard>
+      </div>
+    );
+  }
+
+  if (id === "sync") {
+    return (
+      <div className="space-y-6">
+        {!isTauriRuntime() ? (
+          <SettingsCard>
+            <SettingRow
+              label="Sync needs the app"
+              description="Pairing and transfers run in the desktop and Android builds of Wax."
+            >
+              <SettingsValuePill>Desktop / Android</SettingsValuePill>
+            </SettingRow>
+          </SettingsCard>
+        ) : isAndroidApp() ? (
+          <PhoneSyncPanel />
+        ) : (
+          <HostSyncPanel />
+        )}
       </div>
     );
   }
@@ -459,5 +523,473 @@ export function SettingsValueText({
     <span className={cn("text-[12px] font-medium text-on-surface", className)}>
       {children}
     </span>
+  );
+}
+
+function formatSyncTime(value: string | null) {
+  if (!value) return "Never";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Never";
+  return new Intl.DateTimeFormat("en", {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
+function errorText(reason: unknown) {
+  if (typeof reason === "string") return reason;
+  if (reason instanceof Error) return reason.message;
+  return "Something went wrong.";
+}
+
+/** Desktop: host the library on the local network for the phone to pair with. */
+function HostSyncPanel() {
+  const [status, setStatus] = useState<HostStatus | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const refresh = useCallback(async () => {
+    try {
+      setStatus(await hostStatus());
+    } catch {
+      // The section is only rendered inside the desktop app.
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 2500);
+    return () => window.clearInterval(timer);
+  }, [refresh]);
+
+  const toggle = async (next: boolean) => {
+    setBusy(true);
+    setError("");
+    try {
+      if (next) {
+        setStatus(await startHost());
+      } else {
+        await stopHost();
+        await refresh();
+      }
+    } catch (reason) {
+      setError(errorText(reason));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const running = Boolean(status?.running);
+  const address = status?.address ? `${status.address}:${status.port}` : "No network";
+  const code = status?.code
+    ? status.code.replace(/(\d{3})(\d{3})/, "$1 $2")
+    : "—";
+
+  return (
+    <SettingsCard>
+      <SettingRow
+        label="Share this library"
+        description="Host it on your Wi-Fi so your phone can pair with a code."
+      >
+        <Switch
+          checked={running}
+          onChange={(value) => void toggle(value)}
+          label="Host this library"
+        />
+      </SettingRow>
+
+      {running ? (
+        <div className="border-t border-white/5 px-4 pb-4 pt-3.5 sm:px-5">
+          {status?.code ? (
+            <div className="rounded-2xl bg-surface-container-highest/70 px-4 py-3 text-center">
+              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-on-surface-variant/45">
+                Pairing code
+              </p>
+              <p className="mt-1 font-display text-[28px] font-bold leading-none tracking-[0.16em] text-on-surface tabular-nums">
+                {code}
+              </p>
+              <p className="mt-1.5 text-[10.5px] text-on-surface-variant/50">
+                New code in {status.codeExpiresIn}s
+              </p>
+            </div>
+          ) : null}
+
+          <div className="mt-3 space-y-2">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[12px] text-on-surface-variant/60">Wi-Fi address</span>
+              <span className="truncate font-mono text-[11.5px] text-on-surface tabular-nums">
+                {address}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[12px] text-on-surface-variant/60">Paired devices</span>
+              <span className="text-[12px] font-medium text-on-surface tabular-nums">
+                {status?.paired ?? 0}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[12px] text-on-surface-variant/60">Last sync</span>
+              <span className="text-[12px] text-on-surface-variant/80">
+                {formatSyncTime(status?.lastSyncAt ?? null)}
+              </span>
+            </div>
+          </div>
+
+          <p className="mt-3 text-[10.5px] leading-relaxed text-on-surface-variant/45">
+            On the phone open Settings → Sync → Find my PC. If it isn’t listed, type
+            this address there. Allow TCP 47821 and UDP 47822 through your firewall.
+          </p>
+        </div>
+      ) : null}
+
+      {error ? (
+        <p className="border-t border-white/5 px-4 py-3 text-[11.5px] text-error sm:px-5">
+          {error}
+        </p>
+      ) : null}
+
+      {busy ? (
+        <div className="flex items-center gap-2 border-t border-white/5 px-4 py-2.5 text-[11px] text-on-surface-variant/55 sm:px-5">
+          <Loader2 size={12} className="animate-spin" />
+          Working…
+        </div>
+      ) : null}
+    </SettingsCard>
+  );
+}
+
+/** Phone: find the PC on the same network, pair once, then sync on demand. */
+function PhoneSyncPanel() {
+  const [peers, setPeers] = useState<PairedPeer[]>(readPeers);
+  const [hosts, setHosts] = useState<DiscoveredHost[]>([]);
+  const [selected, setSelected] = useState<DiscoveredHost | null>(null);
+  const [address, setAddress] = useState("");
+  const [code, setCode] = useState("");
+  const [finding, setFinding] = useState(false);
+  const [pairing, setPairing] = useState(false);
+  const [syncing, setSyncing] = useState<string | null>(null);
+  const [networkAllowed, setNetworkAllowed] = useState(true);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  const remember = (next: PairedPeer[]) => {
+    setPeers(next);
+    writePeers(next);
+  };
+
+  const allowNetwork = async () => {
+    const allowed = await ensureLocalNetworkPermission();
+    setNetworkAllowed(allowed);
+    return allowed;
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+    void ensureLocalNetworkPermission()
+      .then((allowed) => {
+        if (!cancelled) setNetworkAllowed(allowed);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const target = (selected?.address ?? address.trim()).replace(/\s+/g, "");
+
+  const find = async () => {
+    setFinding(true);
+    setError("");
+    setMessage("");
+    try {
+      if (!(await allowNetwork())) {
+        setError(
+          "Allow nearby devices when Android asks, then tap Find my PC again.",
+        );
+        return;
+      }
+      const found = await discoverHosts();
+      setHosts(found);
+      if (found.length === 0) {
+        setError(
+          "No PC found. Make sure Wax is hosting on the same Wi-Fi, or type its address below.",
+        );
+      } else if (found.length === 1) {
+        setSelected(found[0]);
+        setAddress(found[0].address);
+      }
+    } catch (reason) {
+      setError(errorText(reason));
+    } finally {
+      setFinding(false);
+    }
+  };
+
+  const pair = async () => {
+    if (!target) {
+      setError("Find your PC or type its address first.");
+      return;
+    }
+    const clean = code.replace(/\s+/g, "");
+    if (clean.length !== 6) {
+      setError("Enter the 6-digit code shown on the PC.");
+      return;
+    }
+    setPairing(true);
+    setError("");
+    setMessage("");
+    try {
+      if (!(await allowNetwork())) {
+        setError("Allow nearby devices when Android asks, then tap Pair again.");
+        return;
+      }
+      const paired = await pairHost(target, clean);
+      const peer: PairedPeer = {
+        name: paired.host || selected?.name || "Computer",
+        address: target,
+        token: paired.token,
+        cursor: 0,
+        lastSyncAt: null,
+      };
+      remember([...peers.filter((entry) => entry.address !== peer.address), peer]);
+      setCode("");
+      setSelected(null);
+      setAddress("");
+      setHosts([]);
+      setMessage(`Paired with ${peer.name}.`);
+    } catch (reason) {
+      setError(errorText(reason));
+    } finally {
+      setPairing(false);
+    }
+  };
+
+  const sync = async (peer: PairedPeer) => {
+    setSyncing(peer.address);
+    setError("");
+    setMessage("");
+    try {
+      if (!(await allowNetwork())) {
+        setError("Allow nearby devices when Android asks, then tap Sync now again.");
+        return;
+      }
+      const report = await syncNow(peer.address, peer.token, peer.cursor);
+      const stamp = new Date().toISOString();
+      remember(
+        peers.map((entry) =>
+          entry.address === peer.address
+            ? { ...entry, lastSyncAt: stamp, cursor: report.cursor }
+            : entry,
+        ),
+      );
+      setMessage(
+        `Synced — ${plural(report.pulled, "album")} in, ${plural(report.pushed, "album")} out${
+          report.deleted ? `, ${plural(report.deleted, "deletion")}` : ""
+        }.`,
+      );
+    } catch (reason) {
+      setError(errorText(reason));
+    } finally {
+      setSyncing(null);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <SettingsCard>
+        <SettingRow
+          label="Sync with your PC"
+          description="Find the computer hosting Wax on this Wi-Fi."
+        >
+          <Button
+            variant="tonal"
+            size="sm"
+            icon={
+              finding ? (
+                <Loader2 size={14} className="animate-spin" />
+              ) : (
+                <RefreshCw size={14} />
+              )
+            }
+            onClick={() => void find()}
+            disabled={finding}
+          >
+            {finding ? "Searching…" : "Find my PC"}
+          </Button>
+        </SettingRow>
+
+        {!networkAllowed ? (
+          <p className="border-t border-white/5 px-4 py-3 text-[11.5px] leading-relaxed text-on-surface-variant/70 sm:px-5">
+            Android needs nearby-device access to reach your PC. Allow it when
+            prompted, then tap again. If no prompt appears, enable Nearby devices
+            for Wax in Settings → Apps.
+          </p>
+        ) : null}
+
+        <div className="border-t border-white/5 px-4 pb-4 pt-3.5 sm:px-5">
+          {hosts.length > 0 ? (
+            <div className="mb-3 space-y-1.5">
+              {hosts.map((host) => (
+                <button
+                  key={host.address}
+                  type="button"
+                  onClick={() => {
+                    setSelected(host);
+                    setAddress(host.address);
+                    setError("");
+                  }}
+                  className={cn(
+                    "press flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
+                    target === host.address
+                      ? "bg-primary/15 ring-1 ring-primary/35"
+                      : "bg-surface-container-highest/60 hover:bg-surface-container-highest",
+                  )}
+                >
+                  <Laptop size={16} className="shrink-0 text-on-surface-variant/60" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[12.5px] font-semibold text-on-surface">
+                      {host.name}
+                    </span>
+                    <span className="block truncate font-mono text-[10.5px] text-on-surface-variant/50">
+                      {host.address}
+                    </span>
+                  </span>
+                  {target === host.address ? (
+                    <Check size={14} className="text-primary" />
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          <label
+            htmlFor="pc-address"
+            className="text-[10px] font-bold uppercase tracking-[0.12em] text-on-surface-variant/45"
+          >
+            PC address
+          </label>
+          <input
+            id="pc-address"
+            type="text"
+            inputMode="url"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={address}
+            onChange={(event) => {
+              setAddress(event.target.value);
+              setSelected(null);
+            }}
+            placeholder="192.168.1.108"
+            className="mt-1.5 h-10 w-full rounded-xl border border-white/10 bg-surface-container-highest px-3 font-mono text-[13px] text-on-surface outline-none transition-colors placeholder:text-on-surface-variant/25 focus:border-primary/45 focus:ring-4 focus:ring-primary/12"
+          />
+          <p className="mt-1 text-[10.5px] leading-relaxed text-on-surface-variant/45">
+            Shown on the PC. Use it if your Wi-Fi hides the discovery broadcast.
+          </p>
+
+          <div className="mt-3 flex items-center gap-2">
+            <input
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={code}
+              onChange={(event) =>
+                setCode(event.target.value.replace(/\D/g, "").slice(0, 6))
+              }
+              placeholder="000000"
+              aria-label="Six digit pairing code"
+              className="h-10 w-[124px] rounded-xl border border-white/10 bg-surface-container-highest px-3 text-center font-mono text-[15px] tracking-[0.18em] text-on-surface outline-none transition-colors placeholder:text-on-surface-variant/25 focus:border-primary/45 focus:ring-4 focus:ring-primary/12"
+            />
+            <Button
+              variant="filled"
+              size="sm"
+              onClick={() => void pair()}
+              disabled={pairing || code.length !== 6 || target.length === 0}
+              icon={
+                pairing ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Smartphone size={14} />
+                )
+              }
+            >
+              {pairing ? "Pairing…" : "Pair"}
+            </Button>
+          </div>
+        </div>
+
+        {error ? (
+          <p className="border-t border-white/5 px-4 py-3 text-[11.5px] leading-relaxed text-error sm:px-5">
+            {error}
+          </p>
+        ) : null}
+        {message ? (
+          <p className="border-t border-white/5 px-4 py-3 text-[11.5px] leading-relaxed text-on-surface-variant/70 sm:px-5">
+            {message}
+          </p>
+        ) : null}
+      </SettingsCard>
+
+      <SettingsCard>
+        <div className="px-4 py-3.5 sm:px-5">
+          <p className="text-[13px] font-medium text-on-surface">Paired PCs</p>
+          <p className="mt-0.5 text-[11.5px] leading-relaxed text-on-surface-variant/55">
+            Each PC pairs once. Sync sends only what changed since the last run.
+          </p>
+        </div>
+
+        {peers.length === 0 ? (
+          <p className="border-t border-white/5 px-4 py-3.5 text-[11.5px] text-on-surface-variant/45 sm:px-5">
+            No PCs paired yet.
+          </p>
+        ) : (
+          peers.map((peer) => (
+            <div
+              key={peer.address}
+              className="flex items-center gap-3 border-t border-white/5 px-4 py-3 sm:px-5"
+            >
+              <Laptop size={16} className="shrink-0 text-on-surface-variant/55" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[12.5px] font-medium text-on-surface">
+                  {peer.name}
+                </p>
+                <p className="truncate text-[10.5px] text-on-surface-variant/50">
+                  {peer.address} · Last sync {formatSyncTime(peer.lastSyncAt)}
+                </p>
+              </div>
+              <Button
+                variant="tonal"
+                size="sm"
+                onClick={() => void sync(peer)}
+                disabled={syncing !== null}
+                icon={
+                  syncing === peer.address ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <RefreshCw size={14} />
+                  )
+                }
+              >
+                {syncing === peer.address ? "Syncing…" : "Sync now"}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() =>
+                  remember(peers.filter((entry) => entry.address !== peer.address))
+                }
+                disabled={syncing !== null}
+                aria-label={`Forget ${peer.name}`}
+              >
+                Forget
+              </Button>
+            </div>
+          ))
+        )}
+      </SettingsCard>
+    </div>
   );
 }

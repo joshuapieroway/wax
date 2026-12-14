@@ -84,7 +84,10 @@ export function GenreCombobox({ value, onChange }: GenreComboboxProps) {
   };
 
   const removeGenre = (genre: string) => {
-    onChange(value.filter((entry) => entry !== genre));
+    // Chip names keep their original casing, while catalog suggestions may use
+    // different casing for the same genre.
+    const key = genre.toLowerCase();
+    onChange(value.filter((entry) => entry.toLowerCase() !== key));
   };
 
   const toggleGenre = (name: string) => {

@@ -257,7 +257,9 @@ export function AlbumPage({
                 ) : null}
                 <span className="flex items-center gap-1.5">
                   <CalendarDays size={13} />
-                  Added {formatDate(album.addedAt)}
+                  {formatDate(album.addedAt)
+                    ? `Added ${formatDate(album.addedAt)}`
+                    : "Added"}
                 </span>
               </div>
 
