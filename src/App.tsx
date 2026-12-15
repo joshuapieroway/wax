@@ -17,6 +17,7 @@ import { MobileNav } from "./components/MobileNav";
 import { AlbumWash } from "./components/AlbumWash";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { TopBar } from "./components/TopBar";
+import { PullIndicator } from "./components/PullIndicator";
 import { ToastStack } from "./components/Toast";
 import { Button } from "./components/ui";
 import { useElasticScroll } from "./lib/useElasticScroll";
@@ -72,6 +73,8 @@ export default function App() {
   const [view, setView] = useState<View>({ name: "library" });
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [pulling, setPulling] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [importing, setImporting] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -88,9 +91,9 @@ export default function App() {
     WAX_THEME_IDS[0],
     WAX_THEME_IDS,
   );
+  const isFormView = view.name === "create" || view.name === "edit";
   const scrollRef = useRef<HTMLDivElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
-  useElasticScroll(scrollRef, pageRef);
   const toastId = useRef(0);
   const timers = useRef<number[]>([]);
   const historyReady = useRef(false);
@@ -184,6 +187,35 @@ export default function App() {
     },
     [dismissToast],
   );
+
+  // Pull-to-refresh re-reads the library without replacing it with the
+  // first-load skeleton. Hold the indicator long enough for two shape
+  // morphs to read, since a local read finishes in a few milliseconds.
+  const refresh = useCallback(async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    const started = performance.now();
+    try {
+      const stored = await loadAlbums();
+      setAlbums(stored);
+    } catch (error) {
+      pushToast(
+        error instanceof Error ? error.message : "Could not refresh your library.",
+      );
+    } finally {
+      const remaining = 1400 - (performance.now() - started);
+      if (remaining > 0) {
+        await new Promise((resolve) => window.setTimeout(resolve, remaining));
+      }
+      setRefreshing(false);
+    }
+  }, [pushToast, refreshing]);
+
+  useElasticScroll(scrollRef, pageRef, {
+    enabled: !isFormView,
+    onRefresh: () => void refresh(),
+    onProgress: (value) => setPulling(value > 0),
+  });
 
   const navigate = useCallback((next: View) => {
     setView(next);
@@ -579,7 +611,6 @@ export default function App() {
     );
   })();
 
-  const isFormView = view.name === "create" || view.name === "edit";
   const albumWash = view.name === "album" ? activeAlbum : null;
 
   return (
@@ -609,6 +640,13 @@ export default function App() {
               {page}
             </div>
           </div>
+          {!isFormView ? (
+            <PullIndicator
+              active={pulling}
+              refreshing={refreshing}
+              reduced={reduceMotion}
+            />
+          ) : null}
         </main>
       </div>
       <MobileNav
