@@ -227,9 +227,11 @@ export function GenreCombobox({ value, onChange }: GenreComboboxProps) {
         onClick={() => choose(index)}
         className={cn(
           "press flex h-10 w-full items-center gap-2 rounded-full px-3.5 text-left text-[12.5px]",
-          isActive || selected
-            ? "bg-white/8 text-on-surface"
-            : "text-on-surface-variant hover:bg-white/5 hover:text-on-surface",
+          selected
+            ? "bg-primary/15 text-on-surface"
+            : isActive
+              ? "bg-white/8 text-on-surface"
+              : "text-on-surface-variant hover:bg-white/5 hover:text-on-surface",
         )}
       >
         {isCustom ? (
@@ -239,7 +241,7 @@ export function GenreCombobox({ value, onChange }: GenreComboboxProps) {
           {isCustom ? `Add “${name}”` : name}
         </span>
         {selected ? (
-          <Check size={13} className="shrink-0 text-on-surface-variant/70" />
+          <Check size={13} className="shrink-0 text-primary" />
         ) : null}
       </button>
     );
@@ -253,10 +255,10 @@ export function GenreCombobox({ value, onChange }: GenreComboboxProps) {
           openMenu();
         }}
         className={cn(
-          "flex min-h-12 w-full flex-wrap items-center gap-1.5 rounded-[20px] border bg-surface-container-lowest px-3 py-2 transition-all",
+          "flex min-h-12 w-full flex-wrap items-center gap-1.5 rounded-[20px] border border-outline-variant/70 bg-surface-container-high px-3 py-2 transition-all",
           open
-            ? "border-primary ring-4 ring-primary/12"
-            : "border-outline-variant hover:border-outline focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/12",
+            ? "border-primary bg-surface-container-highest ring-4 ring-primary/12"
+            : "hover:border-outline focus-within:border-primary focus-within:bg-surface-container-highest focus-within:ring-4 focus-within:ring-primary/12",
         )}
       >
         <Search
@@ -266,7 +268,7 @@ export function GenreCombobox({ value, onChange }: GenreComboboxProps) {
         {value.map((genre) => (
           <span
             key={genre}
-            className="inline-flex items-center gap-1 rounded-full bg-surface-container-high py-1 pl-2.5 pr-1.5 text-[11px] font-medium text-on-surface"
+            className="inline-flex items-center gap-1 rounded-full bg-secondary-container py-1 pl-2.5 pr-1.5 text-[11px] font-medium text-on-secondary-container"
           >
             {genre}
             <button
@@ -276,7 +278,7 @@ export function GenreCombobox({ value, onChange }: GenreComboboxProps) {
                 event.stopPropagation();
                 removeGenre(genre);
               }}
-              className="grid h-4 w-4 place-items-center rounded-full text-on-surface-variant/55 transition-colors hover:bg-white/8 hover:text-on-surface"
+              className="grid h-4 w-4 place-items-center rounded-full text-on-secondary-container/60 transition-colors hover:bg-white/10 hover:text-on-secondary-container"
             >
               <X size={10} />
             </button>
@@ -329,7 +331,7 @@ export function GenreCombobox({ value, onChange }: GenreComboboxProps) {
       {open ? (
         <div
           className={cn(
-            "dropdown-enter absolute left-0 right-0 z-50 overflow-hidden rounded-[24px] bg-surface-container-high p-2 shadow-m3-3 ring-1 ring-white/5",
+            "dropdown-enter absolute left-0 right-0 z-50 overflow-hidden rounded-[24px] bg-surface-container-highest p-2 shadow-m3-3 ring-1 ring-white/5",
             placement === "top" ? "bottom-full mb-1.5" : "top-full mt-1.5",
           )}
           onClick={(event) => event.stopPropagation()}
