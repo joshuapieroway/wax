@@ -16,7 +16,7 @@ interface TrackHit {
 }
 
 const rowClass =
-  "flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left transition-colors hover:bg-white/6 focus-visible:bg-white/6 focus-visible:outline-none";
+  "press state-layer flex min-h-12 w-full items-center gap-2.5 rounded-xs px-2 py-2 text-left focus-visible:outline-none";
 
 /** Album and song matches shown under the search field while typing. */
 export function SearchSuggestions({
@@ -58,13 +58,13 @@ export function SearchSuggestions({
     <div
       role="region"
       aria-label="Search suggestions"
-      className="absolute right-0 top-full z-50 mt-2 w-[calc(100vw-8.5rem)] max-w-[340px] overflow-hidden rounded-[20px] border border-white/8 bg-surface-container-high/95 p-1.5 shadow-m3-3 backdrop-blur-2xl max-sm:fixed max-sm:left-3 max-sm:right-3 max-sm:top-[calc(var(--safe-top)+72px)] max-sm:mt-1 max-sm:w-auto max-sm:max-w-none"
+      className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-xs border border-outline-variant bg-surface-container p-2 shadow-m3-2 sm:left-auto sm:mt-2 sm:w-[calc(100vw-8.5rem)] sm:max-w-[360px]"
     >
       <div className="max-h-[min(60vh,420px)] overflow-y-auto overscroll-contain">
         {empty ? (
-          <div className="flex flex-col items-center gap-1.5 px-4 py-6 text-center">
-            <SearchX size={17} className="text-on-surface-variant/40" />
-            <p className="text-[11.5px] font-medium text-on-surface-variant/70">
+          <div className="flex flex-col items-center gap-2 px-4 py-8 text-center">
+            <SearchX size={20} className="text-on-surface-variant" />
+            <p className="text-body-medium text-on-surface-variant">
               No albums or songs match “{q}”.
             </p>
           </div>
@@ -72,7 +72,7 @@ export function SearchSuggestions({
 
         {albumHits.length > 0 ? (
           <div>
-            <p className="px-2.5 pb-1 pt-1.5 text-[9px] font-bold uppercase tracking-[0.12em] text-on-surface-variant/40">
+            <p className="px-2 pb-1 pt-1.5 text-label-medium uppercase tracking-[0.08em] text-on-surface-variant">
               Albums
             </p>
             {albumHits.map((album) => (
@@ -88,15 +88,15 @@ export function SearchSuggestions({
                   artist={album.artist}
                   cover={album.cover}
                   accent={album.accent}
-                  className="h-8 w-8 shrink-0"
-                  rounded="rounded-[9px]"
-                  iconSize={11}
+                  className="h-10 w-10 shrink-0"
+                  rounded="rounded-sm"
+                  iconSize={14}
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[12px] font-semibold text-on-surface">
+                  <span className="block truncate text-title-small text-on-surface">
                     {album.title}
                   </span>
-                  <span className="block truncate text-[10px] text-on-surface-variant/50">
+                  <span className="block truncate text-body-small text-on-surface-variant">
                     {album.artist} · {album.year}
                   </span>
                 </span>
@@ -107,7 +107,7 @@ export function SearchSuggestions({
 
         {songHits.length > 0 ? (
           <div>
-            <p className="px-2.5 pb-1 pt-2 text-[9px] font-bold uppercase tracking-[0.12em] text-on-surface-variant/40">
+            <p className="px-2 pb-1 pt-2 text-label-medium uppercase tracking-[0.08em] text-on-surface-variant">
               Songs
             </p>
             {songHits.map(({ album, track }) => (
@@ -123,21 +123,21 @@ export function SearchSuggestions({
                   artist={album.artist}
                   cover={album.cover}
                   accent={album.accent}
-                  className="h-8 w-8 shrink-0"
-                  rounded="rounded-[9px]"
-                  iconSize={11}
+                  className="h-10 w-10 shrink-0"
+                  rounded="rounded-sm"
+                  iconSize={14}
                 />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[12px] font-semibold text-on-surface">
+                  <span className="block truncate text-body-medium font-medium text-on-surface">
                     {track.title}
                   </span>
-                  <span className="block truncate text-[10px] text-on-surface-variant/50">
+                  <span className="block truncate text-body-small text-on-surface-variant">
                     {album.title} · {album.artist}
                   </span>
                 </span>
                 <Music2
-                  size={12}
-                  className="shrink-0 text-on-surface-variant/35"
+                  size={16}
+                  className="shrink-0 text-on-surface-variant"
                 />
               </button>
             ))}

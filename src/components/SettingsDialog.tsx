@@ -3,6 +3,7 @@ import { Disc3, X } from "lucide-react";
 import type { Album } from "../types";
 import type { WaxThemeId } from "../lib/theme";
 import { cn, plural } from "../lib/utils";
+import { useModalFocus } from "../lib/useModalFocus";
 import { IconButton } from "./ui";
 import {
   SETTINGS_GROUPS,
@@ -48,29 +49,13 @@ export function SettingsDialog({
     useSettingsBrowser();
   const panelRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  useModalFocus(open, panelRef, onClose);
 
   const songCount = albums.reduce(
     (total, album) => total + album.tracks.length,
     0,
   );
   const q = query.trim();
-
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.activeElement as HTMLElement | null;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onCloseRef.current();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    const timer = window.setTimeout(() => panelRef.current?.focus(), 40);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      window.clearTimeout(timer);
-      previous?.focus();
-    };
-  }, [open]);
 
   useEffect(() => {
     if (!open) {
@@ -86,7 +71,7 @@ export function SettingsDialog({
       <button
         type="button"
         aria-label="Dismiss settings"
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 bg-scrim/60 backdrop-blur-sm"
         onClick={onClose}
       />
 
@@ -96,9 +81,9 @@ export function SettingsDialog({
         aria-modal="true"
         aria-label="Settings"
         tabIndex={-1}
-        className="dialog-enter relative z-10 flex h-dvh w-full max-w-[1000px] overflow-hidden bg-surface-container-low shadow-m3-3 outline-none sm:h-[min(760px,calc(100dvh-3rem))] sm:rounded-[28px]"
+        className="dialog-enter relative z-10 flex h-dvh w-full max-w-[1000px] overflow-hidden bg-surface-container-low shadow-m3-3 outline-none sm:h-[min(760px,calc(100dvh-3rem))] sm:rounded-xl"
       >
-        <aside className="hidden w-[232px] shrink-0 flex-col border-r border-white/5 bg-surface p-3 sm:flex">
+        <aside className="hidden w-[232px] shrink-0 flex-col border-r border-outline-variant bg-surface p-3 sm:flex">
           <SettingsSearchField
             value={query}
             onChange={setQuery}
@@ -116,7 +101,7 @@ export function SettingsDialog({
               if (items.length === 0) return null;
               return (
                 <div key={group} className="mb-4">
-                  <p className="px-2 pb-1.5 text-[10.5px] font-medium text-on-surface-variant/40">
+                  <p className="px-2 pb-1.5 text-label-medium uppercase tracking-[0.08em] text-on-surface-variant">
                     {group}
                   </p>
                   <div className="space-y-0.5">
@@ -130,19 +115,17 @@ export function SettingsDialog({
                           aria-current={selected ? "page" : undefined}
                           onClick={() => setSection(item.id)}
                           className={cn(
-                            "press flex h-10 w-full items-center gap-2.5 rounded-full px-3.5 text-left text-[12.5px] font-medium",
+                            "press state-layer flex h-12 w-full items-center gap-3 rounded-full px-4 text-left text-label-large",
                             selected
-                              ? "bg-primary-container font-semibold text-on-primary-container"
-                              : "text-on-surface-variant/65 hover:bg-white/5 hover:text-on-surface",
+                              ? "bg-secondary-container text-on-secondary-container"
+                              : "text-on-surface-variant hover:text-on-surface",
                           )}
                         >
                           <Icon
-                            size={15}
+                            size={18}
                             strokeWidth={selected ? 2.2 : 1.9}
                             className={
-                              selected
-                                ? "text-on-primary-container"
-                                : "text-on-surface-variant/50"
+                              selected ? "text-on-secondary-container" : undefined
                             }
                           />
                           {item.label}
@@ -155,15 +138,15 @@ export function SettingsDialog({
             })}
           </nav>
 
-          <div className="mt-2 flex items-center gap-2.5 rounded-[20px] bg-surface-container-high p-3">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary text-on-primary">
-              <Disc3 size={15} />
+          <div className="mt-2 flex items-center gap-3 rounded-md bg-surface-container-high p-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary text-on-primary">
+              <Disc3 size={20} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[11.5px] font-semibold text-on-surface">
+              <p className="truncate text-label-large text-on-surface">
                 Local library
               </p>
-              <p className="truncate text-[10.5px] text-on-surface-variant/50">
+              <p className="truncate text-body-small text-on-surface-variant">
                 {plural(albums.length, "album")} · {plural(songCount, "song")}
               </p>
             </div>
@@ -174,17 +157,17 @@ export function SettingsDialog({
         <section className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-start justify-between gap-4 px-5 pb-1 pt-[calc(1.25rem+var(--safe-top))] sm:px-8 sm:pt-7">
             <div className="min-w-0">
-              <h2 className="font-display text-[26px] font-bold leading-tight tracking-[-0.03em] text-on-surface">
+              <h2 className="font-display text-headline-small text-on-surface">
                 {active?.label ?? "No results"}
               </h2>
-              <p className="mt-1 text-[12px] leading-relaxed text-on-surface-variant/60">
+              <p className="mt-1 text-body-medium text-on-surface-variant">
                 {q
                   ? `${visibleSections.length} section${visibleSections.length === 1 ? "" : "s"} matching “${q}”`
                   : active?.description}
               </p>
             </div>
             <IconButton label="Close settings" size="sm" onClick={onClose}>
-              <X size={17} />
+              <X size={20} />
             </IconButton>
           </div>
 
@@ -194,7 +177,7 @@ export function SettingsDialog({
               onChange={setQuery}
               placeholder="Search settings…"
             />
-            <div className="mt-2 flex gap-1 overflow-x-auto pb-1 [mask-image:linear-gradient(to_right,black_90%,transparent)]">
+            <div className="mt-2 flex gap-2 overflow-x-auto py-1 [mask-image:linear-gradient(to_right,black_90%,transparent)]">
               {visibleSections.map((item) => {
                 const Icon = item.icon;
                 const selected = active?.id === item.id;
@@ -205,13 +188,13 @@ export function SettingsDialog({
                     aria-current={selected ? "page" : undefined}
                     onClick={() => setSection(item.id)}
                     className={cn(
-                      "press flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[11.5px] font-medium",
+                      "press state-layer touch-target flex h-8 shrink-0 items-center gap-1.5 rounded-sm border px-3 text-label-large",
                       selected
-                        ? "bg-secondary-container font-semibold text-on-secondary-container"
-                        : "bg-surface-container-high text-on-surface-variant/60 hover:text-on-surface",
+                        ? "border-transparent bg-secondary-container text-on-secondary-container"
+                        : "border-outline text-on-surface-variant hover:text-on-surface",
                     )}
                   >
-                    <Icon size={13} />
+                    <Icon size={16} />
                     {item.label}
                   </button>
                 );
@@ -238,11 +221,11 @@ export function SettingsDialog({
                 fileInput={fileInputRef}
               />
             ) : (
-              <div className="rounded-[24px] bg-surface-container-high px-5 py-12 text-center">
-                <p className="text-[13px] font-medium text-on-surface">
+              <div className="rounded-md bg-surface-container-high px-5 py-12 text-center">
+                <p className="text-body-large font-medium text-on-surface">
                   No settings found
                 </p>
-                <p className="mt-1 text-[11.5px] text-on-surface-variant/55">
+                <p className="mt-1 text-body-medium text-on-surface-variant">
                   Try a different word, like “accent” or “export”.
                 </p>
               </div>

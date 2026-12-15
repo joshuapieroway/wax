@@ -117,20 +117,20 @@ export function SongsPage({
   if (albums.length === 0) {
     return (
       <div className="mx-auto w-full max-w-[1500px] px-4 pb-[calc(6rem+var(--safe-bottom))] pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pt-9">
-        <h1 className="font-display text-[34px] font-bold leading-none tracking-[-0.04em] sm:text-[40px]">
+        <h1 className="font-display text-headline-medium text-on-surface sm:text-headline-large">
           Songs
         </h1>
-        <p className="mt-3 text-[13px] text-on-surface-variant/65">
+        <p className="mt-3 text-body-medium text-on-surface-variant">
           Add an album first, then its tracklist will show up here.
         </p>
-        <div className="mt-10 flex flex-col items-center justify-center rounded-[28px] bg-surface-container-low py-20 text-center">
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-surface-container-high text-on-surface-variant/55">
-            <Music2 size={23} />
+        <div className="mt-10 flex flex-col items-center justify-center rounded-lg bg-surface-container-low py-20 text-center">
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-surface-container-high text-on-surface-variant">
+            <Music2 size={24} />
           </span>
-          <h2 className="mt-4 font-display text-lg font-bold text-on-surface">
+          <h2 className="mt-4 font-display text-title-large text-on-surface">
             No songs on the shelf
           </h2>
-          <p className="mt-1.5 max-w-xs text-[12px] leading-relaxed text-on-surface-variant/60">
+          <p className="mt-1.5 max-w-xs text-body-medium text-on-surface-variant">
             Add your first album and build its tracklist to start rating individual songs.
           </p>
           <Button variant="filled" size="sm" className="mt-5" icon={<Plus size={15} />} onClick={onAdd}>
@@ -145,38 +145,38 @@ export function SongsPage({
     <div className="mx-auto w-full max-w-[1500px] px-4 pb-[calc(6rem+var(--safe-bottom))] pt-8 sm:px-6 lg:px-8">
       <div className="fade-up flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="font-display text-[34px] font-bold leading-none tracking-[-0.04em] sm:text-[40px]">
+          <h1 className="font-display text-headline-medium text-on-surface sm:text-headline-large">
             Songs
           </h1>
-          <p className="mt-3 text-[13px] text-on-surface-variant/65">
+          <p className="mt-3 text-body-medium text-on-surface-variant">
             {plural(allSongs.length, "song")}, {rated.length} rated,{" "}
             {plural(albumAverages.length, "album")} with song scores
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2.5 rounded-2xl bg-surface-container px-3.5 py-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/6 text-on-surface-variant">
-              <Gauge size={15} />
+          <div className="flex items-center gap-3 rounded-md bg-surface-container px-4 py-3">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-surface-container-high text-on-surface-variant">
+              <Gauge size={20} />
             </span>
             <div>
-              <p className="text-[9px] font-medium text-on-surface-variant/50">
+              <p className="text-label-medium text-on-surface-variant">
                 Song average
               </p>
-              <p className="font-display text-[14px] font-bold leading-tight">
+              <p className="font-display text-title-medium">
                 {average > 0 ? average.toFixed(1) : "—"}
-                <span className="ml-0.5 text-[10px] font-medium text-on-surface-variant/40">/ 10</span>
+                <span className="ml-0.5 text-label-small text-on-surface-variant">/ 10</span>
               </p>
             </div>
           </div>
-          <div className="hidden items-center gap-2.5 rounded-2xl bg-surface-container px-3.5 py-2.5 sm:flex">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/6 text-on-surface-variant">
-              <ListMusic size={15} />
+          <div className="hidden items-center gap-3 rounded-md bg-surface-container px-4 py-3 sm:flex">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-surface-container-high text-on-surface-variant">
+              <ListMusic size={20} />
             </span>
             <div>
-              <p className="text-[9px] font-medium text-on-surface-variant/50">
+              <p className="text-label-medium text-on-surface-variant">
                 Runtime
               </p>
-              <p className="font-display text-[14px] font-bold leading-tight">
+              <p className="font-display text-title-medium">
                 {formatCompactDuration(totalSeconds)}
               </p>
             </div>
@@ -186,7 +186,7 @@ export function SongsPage({
 
       <div className="-mx-4 mt-4 px-4 py-2 sm:-mx-6 sm:mt-8 sm:px-6 sm:py-3 lg:-mx-8 lg:px-8">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="hidden text-[10px] tabular-nums text-on-surface-variant/35 sm:inline">
+          <span className="hidden text-label-medium tabular-nums text-on-surface-variant sm:inline">
             {visible.length} shown
           </span>
 
@@ -204,20 +204,20 @@ export function SongsPage({
       </div>
 
       {visible.length === 0 ? (
-        <div className="mt-16 flex flex-col items-center justify-center rounded-[28px] bg-surface-container-low py-20 text-center">
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-surface-container-high text-on-surface-variant/60">
-            <SearchX size={23} />
+        <div className="mt-16 flex flex-col items-center justify-center rounded-lg bg-surface-container-low py-20 text-center">
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-surface-container-high text-on-surface-variant">
+            <SearchX size={24} />
           </span>
-          <h2 className="mt-4 font-display text-lg font-bold text-on-surface">
+          <h2 className="mt-4 font-display text-title-large text-on-surface">
             No songs match that view
           </h2>
-          <p className="mt-1.5 max-w-xs text-[12px] leading-relaxed text-on-surface-variant/60">
+          <p className="mt-1.5 max-w-xs text-body-medium text-on-surface-variant">
             {query ? "Try a different search term." : "Switch the filter to see more songs."}
           </p>
         </div>
       ) : (
-        <div className="mt-4 overflow-hidden rounded-[24px] bg-surface-container">
-          <div className="grid grid-cols-[minmax(0,1fr)_92px_44px] items-center gap-3 px-4 py-2.5 text-[9px] font-semibold text-on-surface-variant/40 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_176px_56px] sm:gap-4 sm:px-5">
+        <div className="mt-4 overflow-hidden rounded-md bg-surface-container">
+          <div className="grid grid-cols-[minmax(0,1fr)_92px_44px] items-center gap-3 border-b border-outline-variant px-4 py-3 text-label-medium text-on-surface-variant sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_176px_56px] sm:gap-4 sm:px-5">
             <span>Song</span>
             <span className="hidden sm:block">Album</span>
             <span>Score</span>
@@ -226,7 +226,7 @@ export function SongsPage({
           {visible.map(({ track, album }) => (
             <div
               key={`${album.id}-${track.id}`}
-              className="group grid grid-cols-[minmax(0,1fr)_92px_44px] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-white/[0.025] sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_176px_56px] sm:gap-4 sm:px-5"
+              className="group grid min-h-14 grid-cols-[minmax(0,1fr)_92px_44px] items-center gap-3 px-4 py-2 transition-colors hover:bg-on-surface/6 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_176px_56px] sm:gap-4 sm:px-5"
             >
               <div className="flex min-w-0 items-center gap-3">
                 <button
@@ -240,16 +240,16 @@ export function SongsPage({
                     artist={album.artist}
                     cover={album.cover}
                     accent={album.accent}
-                    className="h-9 w-9 transition-transform group-hover:scale-105"
-                    rounded="rounded-[14px]"
-                    iconSize={13}
+                    className="h-10 w-10 transition-transform group-hover:scale-105"
+                    rounded="rounded-sm"
+                    iconSize={14}
                   />
                 </button>
                 <div className="min-w-0">
-                  <p className="truncate text-[13.5px] font-semibold text-on-surface">
+                  <p className="truncate text-body-large text-on-surface">
                     {track.title}
                   </p>
-                  <p className="mt-0.5 truncate text-[9.5px] text-on-surface-variant/40 sm:hidden">
+                  <p className="mt-0.5 truncate text-body-small text-on-surface-variant sm:hidden">
                     {album.title}
                   </p>
                 </div>
@@ -257,10 +257,10 @@ export function SongsPage({
               <button
                 type="button"
                 onClick={() => onOpenAlbum(album.id)}
-                className="hidden min-w-0 text-left text-[11px] text-on-surface-variant/55 transition-colors hover:text-on-surface sm:block"
+                className="hidden min-w-0 text-left text-body-small text-on-surface-variant transition-colors hover:text-on-surface sm:block"
               >
                 <span className="block truncate">{album.title}</span>
-                <span className="mt-0.5 block truncate text-[9px] text-on-surface-variant/30">
+                <span className="mt-0.5 block truncate text-on-surface-variant">
                   {album.artist}
                 </span>
               </button>
@@ -272,7 +272,7 @@ export function SongsPage({
                   label={`Score ${track.title}`}
                 />
               </div>
-              <span className="text-right text-[10px] tabular-nums text-on-surface-variant/40">
+              <span className="text-right text-body-small tabular-nums text-on-surface-variant">
                 {formatDuration(track.duration)}
               </span>
             </div>
@@ -280,8 +280,8 @@ export function SongsPage({
         </div>
       )}
 
-      <div className="mt-8 flex items-center justify-center gap-2 text-[10px] text-on-surface-variant/30">
-        <Music2 size={12} />
+      <div className="mt-8 flex items-center justify-center gap-2 text-body-small text-on-surface-variant">
+        <Music2 size={14} />
         <span>{cn(plural(allSongs.length, "song"), "across", plural(albums.length, "album"))}</span>
       </div>
     </div>

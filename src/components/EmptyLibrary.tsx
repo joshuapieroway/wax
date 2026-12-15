@@ -7,7 +7,7 @@ interface EmptyLibraryProps {
 
 export function EmptyLibrary({ onAdd }: EmptyLibraryProps) {
   return (
-    <div className="fade-up overflow-hidden rounded-[28px] bg-surface-container-low/60">
+    <div className="fade-up overflow-hidden rounded-xl bg-surface-container-low">
       <div className="relative grid min-h-[420px] items-center gap-10 overflow-hidden px-6 py-10 sm:px-10 lg:grid-cols-[1.08fr_0.92fr] lg:px-14 lg:py-14">
         <div
           className="pointer-events-none absolute inset-0 opacity-60"
@@ -48,49 +48,49 @@ export function EmptyLibrary({ onAdd }: EmptyLibraryProps) {
         </div>
 
         <div className="relative z-10 mx-auto hidden h-[330px] w-full max-w-[390px] lg:block">
-          <div className="absolute left-[14%] top-[8%] h-[230px] w-[230px] rotate-[-8deg] rounded-[20px] bg-surface-container-high p-3 shadow-[0_30px_70px_-20px_rgba(0,0,0,.9)]">
-            <div className="relative h-full overflow-hidden rounded-[13px] bg-[radial-gradient(120%_120%_at_20%_0%,rgba(255,255,255,.16)_0%,transparent_45%),linear-gradient(145deg,var(--color-surface-container-high),var(--color-surface)_70%)]">
+          <div className="absolute left-[14%] top-[8%] h-[230px] w-[230px] rotate-[-8deg] rounded-lg bg-surface-container-high p-3 shadow-m3-3">
+            <div className="relative h-full overflow-hidden rounded-md bg-[radial-gradient(120%_120%_at_20%_0%,rgba(255,255,255,.16)_0%,transparent_45%),linear-gradient(145deg,var(--color-surface-container-high),var(--color-surface)_70%)]">
               <div className="absolute left-1/2 top-1/2 grid aspect-square w-[66%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/10 bg-[repeating-radial-gradient(circle_at_center,rgba(255,255,255,.07)_0_1px,transparent_1px_6px),radial-gradient(circle,var(--color-surface-container)_0_28%,var(--color-surface)_29%)]">
                 <div className="grid h-[30%] w-[30%] place-items-center rounded-full bg-white/80 text-surface">
                   <Disc3 size={21} />
                 </div>
               </div>
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-4 pb-4 pt-10">
-                <p className="font-display text-[17px] font-bold text-white">Your next favorite</p>
-                <p className="text-[10px] text-white/55">Add artwork or use a generated cover</p>
+                <p className="font-display text-title-medium text-white">Your next favorite</p>
+                <p className="text-label-small text-white/60">Add artwork or use a generated cover</p>
               </div>
             </div>
           </div>
 
-          <div className="absolute right-[2%] top-[2%] flex h-[88px] w-[88px] rotate-12 items-center justify-center rounded-2xl bg-surface-container-high shadow-m3-2">
+          <div className="absolute right-[2%] top-[2%] flex h-[88px] w-[88px] rotate-12 items-center justify-center rounded-lg bg-surface-container-high shadow-m3-2">
             <div className="text-center">
-              <p className="font-display text-[24px] font-bold leading-none text-on-surface">9.5</p>
-              <p className="mt-1 text-[9px] font-semibold text-on-surface-variant">
+              <p className="font-display text-headline-small leading-none text-on-surface">9.5</p>
+              <p className="mt-1 text-label-small text-on-surface-variant">
                 Your score
               </p>
             </div>
           </div>
 
-          <div className="absolute bottom-[2%] right-[5%] w-[210px] rotate-[4deg] rounded-2xl bg-surface-container-high/95 p-3.5 shadow-m3-3 backdrop-blur">
+          <div className="absolute bottom-[2%] right-[5%] w-[210px] rotate-[4deg] rounded-lg bg-surface-container-high p-3.5 shadow-m3-3 backdrop-blur">
             <div className="flex items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/8 text-on-surface-variant">
+              <span className="grid h-8 w-8 place-items-center rounded-sm bg-surface-container-highest text-on-surface-variant">
                 <ListMusic size={15} />
               </span>
               <div>
-                <p className="text-[11px] font-semibold text-on-surface">Tracklist</p>
-                <p className="text-[9px] text-on-surface-variant/55">12 songs, 43 min</p>
+                <p className="text-label-large text-on-surface">Tracklist</p>
+                <p className="text-label-small text-on-surface-variant">12 songs, 43 min</p>
               </div>
             </div>
             <div className="mt-3 space-y-2">
               {["Opening track", "The one you replay", "Perfect closer"].map((title, index) => (
                 <div key={title} className="flex items-center gap-2">
-                  <span className="w-3 text-[8px] tabular-nums text-on-surface-variant/35">
+                  <span className="w-3 text-label-small tabular-nums text-on-surface-variant">
                     0{index + 1}
                   </span>
-                  <span className="flex-1 truncate text-[9px] text-on-surface-variant/70">
+                  <span className="flex-1 truncate text-label-small text-on-surface-variant">
                     {title}
                   </span>
-                  <span className="text-[8px] font-semibold tabular-nums text-on-surface-variant/70">
+                  <span className="text-label-small tabular-nums text-on-surface-variant">
                     {["9.2", "8.7", "9.8"][index]}
                   </span>
                 </div>
@@ -98,7 +98,7 @@ export function EmptyLibrary({ onAdd }: EmptyLibraryProps) {
             </div>
           </div>
 
-          <div className="absolute -bottom-2 left-[4%] h-14 w-14 rounded-full border border-white/10 bg-[repeating-radial-gradient(circle_at_center,rgba(255,255,255,.08)_0_1px,transparent_1px_5px),var(--color-surface)] shadow-xl">
+          <div className="absolute -bottom-2 left-[4%] h-14 w-14 rounded-full border border-outline-variant bg-[repeating-radial-gradient(circle_at_center,rgba(255,255,255,.08)_0_1px,transparent_1px_5px),var(--color-surface)] shadow-m3-2">
             <div className="absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/50" />
           </div>
         </div>

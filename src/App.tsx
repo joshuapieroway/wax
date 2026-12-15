@@ -512,8 +512,8 @@ export default function App() {
           <span className="grid h-14 w-14 place-items-center rounded-full bg-error-container text-on-error-container">
             <Disc3 size={23} />
           </span>
-          <h1 className="mt-5 font-display text-2xl font-bold">The shelf did not open</h1>
-          <p className="mt-2 text-[12px] leading-relaxed text-on-surface-variant/65">
+          <h1 className="mt-5 font-display text-headline-small text-on-surface">The shelf did not open</h1>
+          <p className="mt-2 text-body-medium text-on-surface-variant">
             {loadError}
           </p>
           <Button
@@ -680,20 +680,20 @@ export default function App() {
 function LoadingState() {
   return (
     <div className="mx-auto w-full max-w-[1680px] px-4 pb-24 pt-8 sm:px-6 lg:px-8">
-      <div className="h-3 w-24 animate-pulse rounded-full bg-white/5" />
-      <div className="mt-3 h-9 w-48 animate-pulse rounded-lg bg-white/5" />
-      <div className="mt-3 h-3 w-64 animate-pulse rounded-full bg-white/4" />
+      <div className="h-3 w-24 animate-pulse rounded-full bg-surface-container-high" />
+      <div className="mt-3 h-9 w-48 animate-pulse rounded-sm bg-surface-container-high" />
+      <div className="mt-3 h-3 w-64 animate-pulse rounded-full bg-surface-container-high" />
       <div className="mt-9 flex gap-2">
         {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="h-9 w-20 animate-pulse rounded-lg bg-white/4" />
+          <div key={index} className="h-9 w-20 animate-pulse rounded-sm bg-surface-container-high" />
         ))}
       </div>
       <div className="mt-8 grid grid-cols-2 gap-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
         {Array.from({ length: 12 }).map((_, index) => (
           <div key={index} className="animate-pulse">
-            <div className="aspect-square rounded-xl bg-white/4" />
-            <div className="mt-3 h-3 w-3/4 rounded-full bg-white/4" />
-            <div className="mt-2 h-2.5 w-1/2 rounded-full bg-white/3" />
+            <div className="aspect-square rounded-md bg-surface-container-high" />
+            <div className="mt-3 h-3 w-3/4 rounded-full bg-surface-container-high" />
+            <div className="mt-2 h-2.5 w-1/2 rounded-full bg-surface-container" />
           </div>
         ))}
       </div>

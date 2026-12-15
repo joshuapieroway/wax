@@ -224,17 +224,17 @@ export function SettingsSectionContent({
             />
           </SettingRow>
 
-          <div className="border-t border-white/5 px-4 pb-4 pt-3.5 sm:px-5">
+          <div className="border-t border-outline-variant px-4 pb-4 pt-3.5 sm:px-5">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[13px] font-medium text-on-surface">
+                <p className="text-body-large text-on-surface">
                   Color theme
                 </p>
-                <p className="mt-0.5 text-[11.5px] leading-relaxed text-on-surface-variant/55">
+                <p className="mt-0.5 text-body-medium text-on-surface-variant">
                   Pick a palette. Choosing one turns System colors off.
                 </p>
               </div>
-              <span className="inline-flex h-7 shrink-0 items-center rounded-full bg-surface-container-highest px-2.5 text-[10.5px] font-medium text-on-surface-variant">
+              <span className="inline-flex h-8 shrink-0 items-center rounded-sm bg-surface-container-highest px-3 text-label-large text-on-surface-variant">
                 {systemColors ? "Material You" : activeTheme.name}
               </span>
             </div>
@@ -249,13 +249,13 @@ export function SettingsSectionContent({
                     aria-label={`Use ${theme.name} theme`}
                     aria-pressed={selected}
                     onClick={() => onThemeChange(theme.id)}
-                    className="press group flex flex-col items-center gap-1.5 rounded-2xl py-1 outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+                    className="press group flex min-h-12 flex-col items-center gap-1.5 rounded-sm py-1 outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <span
                       className={cn(
-                        "grid h-10 w-10 place-items-center rounded-full ring-1 ring-white/10 transition-all duration-200 group-hover:scale-105",
+                        "grid h-10 w-10 place-items-center rounded-full border border-outline-variant transition-all duration-200 group-hover:scale-105",
                         selected &&
-                          "ring-2 ring-on-surface ring-offset-2 ring-offset-surface-container-high",
+                          "border-2 border-on-surface ring-2 ring-on-surface ring-offset-2 ring-offset-surface-container-high",
                       )}
                       style={{
                         background: `linear-gradient(145deg, ${theme.accent} 0%, ${theme.secondary} 55%, ${theme.tertiary} 100%)`,
@@ -263,18 +263,18 @@ export function SettingsSectionContent({
                     >
                       {selected ? (
                         <Check
-                          size={15}
+                          size={16}
                           strokeWidth={3}
-                          className="text-black/65"
+                          className="text-black/70"
                         />
                       ) : null}
                     </span>
                     <span
                       className={cn(
-                        "text-[10px] font-medium",
+                        "text-label-small",
                         selected
                           ? "text-on-surface"
-                          : "text-on-surface-variant/55",
+                          : "text-on-surface-variant",
                       )}
                     >
                       {theme.name}
@@ -431,7 +431,7 @@ export function SettingsSearchField({
     <div className="relative">
       <Search
         size={14}
-        className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant/45"
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant"
       />
       <input
         type="text"
@@ -439,14 +439,14 @@ export function SettingsSearchField({
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-11 w-full rounded-full border border-transparent bg-surface-container-high pl-9 pr-9 text-[12.5px] text-on-surface outline-none transition-all placeholder:text-on-surface-variant/40 hover:bg-surface-container-highest focus:border-primary/40 focus:bg-surface-container-highest focus:ring-4 focus:ring-primary/10"
+        className="h-12 w-full rounded-full border border-transparent bg-surface-container-high pl-10 pr-10 text-body-medium text-on-surface outline-none transition-all placeholder:text-on-surface-variant hover:bg-surface-container-highest focus:border-primary focus:bg-surface-container-highest focus:ring-1 focus:ring-primary"
       />
       {value ? (
         <button
           type="button"
           aria-label="Clear settings search"
           onClick={() => onChange("")}
-          className="absolute right-1.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-on-surface-variant/50 transition-colors hover:bg-white/8 hover:text-on-surface"
+          className="press state-layer absolute right-0.5 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full text-on-surface-variant hover:text-on-surface"
         >
           <X size={12} />
         </button>
@@ -457,7 +457,7 @@ export function SettingsSearchField({
 
 export function SettingsCard({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-[24px] bg-surface-container-high">
+    <div className="overflow-hidden rounded-md bg-surface-container-high">
       {children}
     </div>
   );
@@ -465,7 +465,7 @@ export function SettingsCard({ children }: { children: ReactNode }) {
 
 export function SettingsSectionHeading({ children }: { children: ReactNode }) {
   return (
-    <h3 className="mb-2.5 px-0.5 text-[12px] font-semibold text-on-surface-variant/65">
+    <h3 className="mb-2.5 px-0.5 text-title-small text-on-surface-variant">
       {children}
     </h3>
   );
@@ -492,9 +492,9 @@ export function SettingRow({
       )}
     >
       <div className="min-w-0">
-        <p className="text-[13px] font-medium text-on-surface">{label}</p>
+        <p className="text-body-large text-on-surface">{label}</p>
         {description ? (
-          <p className="mt-0.5 text-[11.5px] leading-relaxed text-on-surface-variant/55">
+          <p className="mt-0.5 text-body-medium text-on-surface-variant">
             {description}
           </p>
         ) : null}
@@ -506,7 +506,7 @@ export function SettingRow({
 
 export function SettingsValuePill({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex h-7 items-center rounded-full bg-white/6 px-2.5 text-[11px] font-medium tabular-nums text-on-surface-variant">
+    <span className="inline-flex h-8 items-center rounded-sm bg-surface-container-highest px-3 text-label-large tabular-nums text-on-surface-variant">
       {children}
     </span>
   );
@@ -520,7 +520,7 @@ export function SettingsValueText({
   className?: string;
 }) {
   return (
-    <span className={cn("text-[12px] font-medium text-on-surface", className)}>
+    <span className={cn("text-body-medium font-medium text-on-surface", className)}>
       {children}
     </span>
   );
@@ -601,16 +601,16 @@ function HostSyncPanel() {
       </SettingRow>
 
       {running ? (
-        <div className="border-t border-white/5 px-4 pb-4 pt-3.5 sm:px-5">
+        <div className="border-t border-outline-variant px-4 pb-4 pt-3.5 sm:px-5">
           {status?.code ? (
-            <div className="rounded-2xl bg-surface-container-highest/70 px-4 py-3 text-center">
-              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-on-surface-variant/45">
+            <div className="rounded-md bg-surface-container-highest px-4 py-4 text-center">
+              <p className="text-label-medium uppercase tracking-[0.08em] text-on-surface-variant">
                 Pairing code
               </p>
-              <p className="mt-1 font-display text-[28px] font-bold leading-none tracking-[0.16em] text-on-surface tabular-nums">
+              <p className="mt-1 font-display text-headline-medium tracking-[0.16em] text-on-surface tabular-nums">
                 {code}
               </p>
-              <p className="mt-1.5 text-[10.5px] text-on-surface-variant/50">
+              <p className="mt-1.5 text-body-small text-on-surface-variant">
                 New code in {status.codeExpiresIn}s
               </p>
             </div>
@@ -618,26 +618,26 @@ function HostSyncPanel() {
 
           <div className="mt-3 space-y-2">
             <div className="flex items-center justify-between gap-3">
-              <span className="text-[12px] text-on-surface-variant/60">Wi-Fi address</span>
-              <span className="truncate font-mono text-[11.5px] text-on-surface tabular-nums">
+              <span className="text-body-medium text-on-surface-variant">Wi-Fi address</span>
+              <span className="truncate font-mono text-body-medium text-on-surface tabular-nums">
                 {address}
               </span>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-[12px] text-on-surface-variant/60">Paired devices</span>
-              <span className="text-[12px] font-medium text-on-surface tabular-nums">
+              <span className="text-body-medium text-on-surface-variant">Paired devices</span>
+              <span className="text-body-medium font-medium text-on-surface tabular-nums">
                 {status?.paired ?? 0}
               </span>
             </div>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-[12px] text-on-surface-variant/60">Last sync</span>
-              <span className="text-[12px] text-on-surface-variant/80">
+              <span className="text-body-medium text-on-surface-variant">Last sync</span>
+              <span className="text-body-medium text-on-surface-variant">
                 {formatSyncTime(status?.lastSyncAt ?? null)}
               </span>
             </div>
           </div>
 
-          <p className="mt-3 text-[10.5px] leading-relaxed text-on-surface-variant/45">
+          <p className="mt-3 text-body-small text-on-surface-variant">
             On the phone open Settings → Sync → Find my PC. If it isn’t listed, type
             this address there. Allow TCP 47821 and UDP 47822 through your firewall.
           </p>
@@ -645,14 +645,14 @@ function HostSyncPanel() {
       ) : null}
 
       {error ? (
-        <p className="border-t border-white/5 px-4 py-3 text-[11.5px] text-error sm:px-5">
+        <p className="border-t border-outline-variant px-4 py-3 text-body-small text-error sm:px-5">
           {error}
         </p>
       ) : null}
 
       {busy ? (
-        <div className="flex items-center gap-2 border-t border-white/5 px-4 py-2.5 text-[11px] text-on-surface-variant/55 sm:px-5">
-          <Loader2 size={12} className="animate-spin" />
+        <div className="flex items-center gap-2 border-t border-outline-variant px-4 py-3 text-body-small text-on-surface-variant sm:px-5">
+          <Loader2 size={14} className="animate-spin" />
           Working…
         </div>
       ) : null}
@@ -821,14 +821,14 @@ function PhoneSyncPanel() {
         </SettingRow>
 
         {!networkAllowed ? (
-          <p className="border-t border-white/5 px-4 py-3 text-[11.5px] leading-relaxed text-on-surface-variant/70 sm:px-5">
+          <p className="border-t border-outline-variant px-4 py-3 text-body-small text-on-surface-variant sm:px-5">
             Android needs nearby-device access to reach your PC. Allow it when
             prompted, then tap again. If no prompt appears, enable Nearby devices
             for Wax in Settings → Apps.
           </p>
         ) : null}
 
-        <div className="border-t border-white/5 px-4 pb-4 pt-3.5 sm:px-5">
+        <div className="border-t border-outline-variant px-4 pb-4 pt-3.5 sm:px-5">
           {hosts.length > 0 ? (
             <div className="mb-3 space-y-1.5">
               {hosts.map((host) => (
@@ -841,23 +841,23 @@ function PhoneSyncPanel() {
                     setError("");
                   }}
                   className={cn(
-                    "press flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
+                    "press state-layer flex min-h-14 w-full items-center gap-3 rounded-sm px-3 py-2 text-left",
                     target === host.address
-                      ? "bg-primary/15 ring-1 ring-primary/35"
-                      : "bg-surface-container-highest/60 hover:bg-surface-container-highest",
+                      ? "bg-secondary-container text-on-secondary-container"
+                      : "bg-surface-container-highest text-on-surface-variant",
                   )}
                 >
-                  <Laptop size={16} className="shrink-0 text-on-surface-variant/60" />
+                  <Laptop size={20} className="shrink-0" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[12.5px] font-semibold text-on-surface">
+                    <span className="block truncate text-label-large">
                       {host.name}
                     </span>
-                    <span className="block truncate font-mono text-[10.5px] text-on-surface-variant/50">
+                    <span className="block truncate font-mono text-body-small">
                       {host.address}
                     </span>
                   </span>
                   {target === host.address ? (
-                    <Check size={14} className="text-primary" />
+                    <Check size={18} className="shrink-0" />
                   ) : null}
                 </button>
               ))}
@@ -866,7 +866,7 @@ function PhoneSyncPanel() {
 
           <label
             htmlFor="pc-address"
-            className="text-[10px] font-bold uppercase tracking-[0.12em] text-on-surface-variant/45"
+            className="text-label-medium uppercase tracking-[0.08em] text-on-surface-variant"
           >
             PC address
           </label>
@@ -883,9 +883,9 @@ function PhoneSyncPanel() {
               setSelected(null);
             }}
             placeholder="192.168.1.108"
-            className="mt-1.5 h-10 w-full rounded-xl border border-white/10 bg-surface-container-highest px-3 font-mono text-[13px] text-on-surface outline-none transition-colors placeholder:text-on-surface-variant/25 focus:border-primary/45 focus:ring-4 focus:ring-primary/12"
+            className="mt-1.5 h-14 w-full rounded-xs border border-outline bg-surface-container-highest px-3 font-mono text-body-medium text-on-surface outline-none transition-colors placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary"
           />
-          <p className="mt-1 text-[10.5px] leading-relaxed text-on-surface-variant/45">
+          <p className="mt-1.5 text-body-small text-on-surface-variant">
             Shown on the PC. Use it if your Wi-Fi hides the discovery broadcast.
           </p>
 
@@ -901,7 +901,7 @@ function PhoneSyncPanel() {
               }
               placeholder="000000"
               aria-label="Six digit pairing code"
-              className="h-10 w-[124px] rounded-xl border border-white/10 bg-surface-container-highest px-3 text-center font-mono text-[15px] tracking-[0.18em] text-on-surface outline-none transition-colors placeholder:text-on-surface-variant/25 focus:border-primary/45 focus:ring-4 focus:ring-primary/12"
+              className="h-14 w-[144px] rounded-xs border border-outline bg-surface-container-highest px-3 text-center font-mono text-title-medium tracking-[0.18em] text-on-surface outline-none transition-colors placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary"
             />
             <Button
               variant="filled"
@@ -922,12 +922,12 @@ function PhoneSyncPanel() {
         </div>
 
         {error ? (
-          <p className="border-t border-white/5 px-4 py-3 text-[11.5px] leading-relaxed text-error sm:px-5">
+          <p className="border-t border-outline-variant px-4 py-3 text-body-small text-error sm:px-5">
             {error}
           </p>
         ) : null}
         {message ? (
-          <p className="border-t border-white/5 px-4 py-3 text-[11.5px] leading-relaxed text-on-surface-variant/70 sm:px-5">
+          <p className="border-t border-outline-variant px-4 py-3 text-body-small text-on-surface-variant sm:px-5">
             {message}
           </p>
         ) : null}
@@ -935,28 +935,28 @@ function PhoneSyncPanel() {
 
       <SettingsCard>
         <div className="px-4 py-3.5 sm:px-5">
-          <p className="text-[13px] font-medium text-on-surface">Paired PCs</p>
-          <p className="mt-0.5 text-[11.5px] leading-relaxed text-on-surface-variant/55">
+          <p className="text-body-large text-on-surface">Paired PCs</p>
+          <p className="mt-0.5 text-body-medium text-on-surface-variant">
             Each PC pairs once. Sync sends only what changed since the last run.
           </p>
         </div>
 
         {peers.length === 0 ? (
-          <p className="border-t border-white/5 px-4 py-3.5 text-[11.5px] text-on-surface-variant/45 sm:px-5">
+          <p className="border-t border-outline-variant px-4 py-4 text-body-small text-on-surface-variant sm:px-5">
             No PCs paired yet.
           </p>
         ) : (
           peers.map((peer) => (
             <div
               key={peer.address}
-              className="flex items-center gap-3 border-t border-white/5 px-4 py-3 sm:px-5"
+              className="flex items-center gap-3 border-t border-outline-variant px-4 py-3 sm:px-5"
             >
-              <Laptop size={16} className="shrink-0 text-on-surface-variant/55" />
+              <Laptop size={20} className="shrink-0 text-on-surface-variant" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[12.5px] font-medium text-on-surface">
+                <p className="truncate text-body-medium font-medium text-on-surface">
                   {peer.name}
                 </p>
-                <p className="truncate text-[10.5px] text-on-surface-variant/50">
+                <p className="truncate text-body-small text-on-surface-variant">
                   {peer.address} · Last sync {formatSyncTime(peer.lastSyncAt)}
                 </p>
               </div>

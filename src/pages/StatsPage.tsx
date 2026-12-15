@@ -33,24 +33,24 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
   if (albums.length === 0) {
     return (
       <div className="mx-auto w-full max-w-[1500px] px-4 pb-[calc(6rem+var(--safe-bottom))] pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pt-9">
-        <h1 className="font-display text-[34px] font-bold leading-none tracking-[-0.04em] sm:text-[40px]">
+        <h1 className="font-display text-headline-medium sm:text-headline-large">
           Insights
         </h1>
-        <p className="mt-3 text-[13px] text-on-surface-variant/65">
+        <p className="mt-3 text-body-medium text-on-surface-variant">
           Your taste, in numbers, once there is something to measure.
         </p>
-        <div className="mt-10 flex flex-col items-center justify-center rounded-[28px] bg-surface-container-low py-20 text-center">
+        <div className="mt-10 flex flex-col items-center justify-center rounded-lg bg-surface-container-low py-20 text-center">
           <span className="grid h-14 w-14 place-items-center rounded-full bg-primary-container text-on-primary-container">
-            <BarChart3 size={23} />
+            <BarChart3 size={24} />
           </span>
-          <h2 className="mt-4 font-display text-lg font-bold text-on-surface">
+          <h2 className="mt-4 font-display text-title-large text-on-surface">
             Nothing to measure yet
           </h2>
-          <p className="mt-1.5 max-w-xs text-[12px] leading-relaxed text-on-surface-variant/60">
+          <p className="mt-1.5 max-w-xs text-body-medium text-on-surface-variant">
             Add a few albums and rate their songs. Your averages and rating spread will
             appear here.
           </p>
-          <Button variant="filled" size="sm" className="mt-5" icon={<Plus size={15} />} onClick={onAdd}>
+          <Button variant="filled" size="sm" className="mt-5" icon={<Plus size={18} />} onClick={onAdd}>
             Add an album
           </Button>
         </div>
@@ -117,12 +117,12 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
     <div className="mx-auto w-full max-w-[1500px] px-4 pb-[calc(6rem+var(--safe-bottom))] pt-8 sm:px-6 lg:px-8">
       <div className="fade-up flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div>
-          <h1 className="font-display text-[34px] font-bold leading-none tracking-[-0.04em] sm:text-[40px]">
+          <h1 className="font-display text-headline-medium sm:text-headline-large">
             Insights
           </h1>
         </div>
-        <div className="flex items-center gap-2 rounded-full bg-primary-container px-3.5 py-2 text-[10px] font-medium text-on-primary-container">
-          <Sparkles size={13} />
+        <div className="flex items-center gap-2 rounded-full bg-primary-container px-3.5 py-2 text-label-large text-on-primary-container">
+          <Sparkles size={16} />
           {ratedSongs.length > 0
             ? `${ratedSongs.length} songs rated so far`
             : "Rate your first song to start"}
@@ -157,17 +157,17 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
-        <section className="min-w-0 rounded-[26px] bg-surface-container p-5 sm:p-6">
+        <section className="min-w-0 rounded-md bg-surface-container p-5 sm:p-6">
           <div className="flex items-start justify-between">
             <div>
-              <h2 className="font-display text-[18px] font-bold tracking-tight">
+              <h2 className="font-display text-title-large">
                 How your ratings land
               </h2>
-              <p className="mt-1 text-[10.5px] text-on-surface-variant/45">
+              <p className="mt-1 text-body-small text-on-surface-variant">
                 Tap a range to see those albums.
               </p>
             </div>
-            <span className="rounded-lg bg-primary-container px-2.5 py-1.5 text-[10px] tabular-nums text-on-primary-container">
+            <span className="rounded-sm bg-primary-container px-3 py-1.5 text-label-medium tabular-nums text-on-primary-container">
               {ratedAlbums.length} rated
             </span>
           </div>
@@ -187,30 +187,30 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
                   aria-expanded={isOpen}
                   aria-controls="rating-bucket-albums"
                   className={cn(
-                    "flex w-full items-center gap-3.5 rounded-full py-1 text-left transition-colors",
-                    "-mx-2 px-2",
+                    "flex min-h-12 w-full items-center gap-3.5 rounded-sm px-2 py-1.5 text-left transition-colors",
+                    "-mx-2",
                     item.count > 0
-                      ? "hover:bg-white/5"
-                      : "cursor-default opacity-45",
-                    isOpen && "bg-white/5",
+                      ? "hover:bg-on-surface/8"
+                      : "cursor-default opacity-38",
+                    isOpen && "bg-secondary-container",
                   )}
                 >
-                  <span className="w-11 text-[10px] tabular-nums text-on-surface-variant/50">
+                  <span className="w-11 text-label-medium tabular-nums text-on-surface-variant">
                     {item.label}
                   </span>
-                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-primary/10">
+                  <span className="h-2 flex-1 overflow-hidden rounded-full bg-primary/15">
                     <span
-                      className="block h-full rounded-full bg-primary/65 transition-all duration-700"
+                      className="block h-full rounded-full bg-primary transition-all duration-700"
                       style={{ width: `${(item.count / maxAlbums) * 100}%` }}
                     />
                   </span>
-                  <span className="w-5 text-right text-[10px] tabular-nums text-on-surface-variant/40">
+                  <span className="w-5 text-right text-label-medium tabular-nums text-on-surface-variant">
                     {item.count}
                   </span>
                   <ChevronDown
-                    size={13}
+                    size={18}
                     className={cn(
-                      "shrink-0 text-on-surface-variant/35 transition-transform duration-200",
+                      "shrink-0 text-on-surface-variant transition-transform duration-200",
                       isOpen && "rotate-180",
                       item.count === 0 && "opacity-0",
                     )}
@@ -223,9 +223,9 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
           {openItem && openAlbums.length > 0 ? (
             <div
               id="rating-bucket-albums"
-              className="mt-5 border-t border-white/5 pt-4"
+              className="mt-5 border-t border-outline-variant pt-4"
             >
-              <p className="px-1 pb-1.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-on-surface-variant/35">
+              <p className="px-1 pb-2 text-label-medium uppercase tracking-[0.08em] text-on-surface-variant">
                 {openItem.label} · {plural(openAlbums.length, "album")}
               </p>
               <div className="space-y-0.5">
@@ -234,26 +234,26 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
                     key={album.id}
                     type="button"
                     onClick={() => onOpenAlbum(album.id)}
-                    className="group flex w-full items-center gap-3 rounded-2xl px-1.5 py-1.5 text-left transition-colors hover:bg-white/4"
+                    className="group flex min-h-14 w-full items-center gap-3 rounded-sm px-2 py-1.5 text-left transition-colors hover:bg-on-surface/6"
                   >
                     <AlbumCover
                       title={album.title}
                       artist={album.artist}
                       cover={album.cover}
                       accent={album.accent}
-                      className="h-9 w-9 shrink-0"
-                      rounded="rounded-[12px]"
+                      className="h-10 w-10 shrink-0"
+                      rounded="rounded-sm"
                       iconSize={12}
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[12px] font-semibold text-on-surface/90">
+                      <p className="truncate text-body-medium font-medium text-on-surface">
                         {album.title}
                       </p>
-                      <p className="truncate text-[9.5px] text-on-surface-variant/40">
+                      <p className="truncate text-body-small text-on-surface-variant">
                         {album.artist}
                       </p>
                     </div>
-                    <span className="text-[11px] font-semibold tabular-nums text-on-surface-variant/70">
+                    <span className="text-label-large tabular-nums text-on-surface-variant">
                       {album.rating.toFixed(1)}
                     </span>
                   </button>
@@ -266,7 +266,7 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
               <p className="font-display text-lg font-bold text-on-surface">
                 {ratedAlbums.length}
               </p>
-              <p className="text-[9px] text-on-surface-variant/40">
+              <p className="text-label-small text-on-surface-variant">
                 scored
               </p>
             </div>
@@ -274,7 +274,7 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
               <p className="font-display text-lg font-bold text-on-surface">
                 {albums.length - ratedAlbums.length}
               </p>
-              <p className="text-[9px] text-on-surface-variant/40">
+              <p className="text-label-small text-on-surface-variant">
                 unrated
               </p>
             </div>
@@ -282,15 +282,15 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
               <p className="font-display text-lg font-bold text-on-surface">
                 {distribution[0].count}
               </p>
-              <p className="text-[9px] text-on-surface-variant/40">
+              <p className="text-label-small text-on-surface-variant">
                 9+ records
               </p>
             </div>
           </div>
         </section>
 
-        <section className="min-w-0 rounded-[26px] bg-surface-container p-5 sm:p-6">
-          <h2 className="font-display text-[18px] font-bold tracking-tight">
+        <section className="min-w-0 rounded-md bg-surface-container p-5 sm:p-6">
+          <h2 className="font-display text-title-large">
             Every track, scored
           </h2>
           <div className="mt-6 flex items-center gap-6">
@@ -302,10 +302,10 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
             >
               <div className="grid h-[102px] w-[102px] place-items-center rounded-full bg-surface-container-low">
                 <div className="text-center">
-                  <p className="font-display text-2xl font-bold leading-none">
+                  <p className="font-display text-title-large leading-none">
                     {Math.round(coverage * 100)}%
                   </p>
-                  <p className="mt-1 text-[8px] text-on-surface-variant/40">
+                  <p className="mt-1 text-label-small text-on-surface-variant">
                     rated
                   </p>
                 </div>
@@ -313,16 +313,16 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
             </div>
             <div className="min-w-0 space-y-3">
               <div>
-                <p className="text-[10px] text-on-surface-variant/45">Rated songs</p>
-                <p className="font-display text-[17px] font-bold">{ratedSongs.length}</p>
+                <p className="text-label-medium text-on-surface-variant">Rated songs</p>
+                <p className="font-display text-title-medium">{ratedSongs.length}</p>
               </div>
               <div>
-                <p className="text-[10px] text-on-surface-variant/45">Still unrated</p>
-                <p className="font-display text-[17px] font-bold">
+                <p className="text-label-medium text-on-surface-variant">Still unrated</p>
+                <p className="font-display text-title-medium">
                   {allSongs.length - ratedSongs.length}
                 </p>
               </div>
-              <p className="text-[10px] leading-relaxed text-on-surface-variant/45">
+              <p className="text-body-small text-on-surface-variant">
                 {coverage === 1
                   ? "Your whole shelf is rated. Impressive."
                   : "A few scores here and there make the numbers more useful."}
@@ -333,17 +333,17 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
-        <section className="min-w-0 rounded-[26px] bg-surface-container p-5 sm:p-6">
+        <section className="min-w-0 rounded-md bg-surface-container p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-display text-[18px] font-bold tracking-tight">
+              <h2 className="font-display text-title-large">
                 Highest rated albums
               </h2>
             </div>
-            <Gauge size={15} className="text-primary/70" />
+            <Gauge size={18} className="text-on-surface-variant" />
           </div>
           {topAlbums.length === 0 ? (
-            <p className="mt-6 text-[12px] text-on-surface-variant/45">
+            <p className="mt-6 text-body-medium text-on-surface-variant">
               Rate an album to see it here.
             </p>
           ) : (
@@ -353,9 +353,9 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
                   key={album.id}
                   type="button"
                   onClick={() => onOpenAlbum(album.id)}
-                  className="group flex w-full items-center gap-3 rounded-full px-2 py-2 text-left transition-colors hover:bg-white/4"
+                  className="group flex min-h-14 w-full items-center gap-3 rounded-sm px-2 py-2 text-left transition-colors hover:bg-on-surface/6"
                 >
-                  <span className="w-4 text-center font-display text-[11px] font-bold text-primary/70">
+                  <span className="w-4 text-center font-display text-label-large font-bold text-primary">
                     {index + 1}
                   </span>
                   <AlbumCover
@@ -364,22 +364,22 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
                     cover={album.cover}
                     accent={album.accent}
                     className="h-10 w-10 shrink-0"
-                    rounded="rounded-[12px]"
+                    rounded="rounded-sm"
                     iconSize={12}
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[12px] font-semibold text-on-surface/90">
+                    <p className="truncate text-body-medium font-medium text-on-surface">
                       {album.title}
                     </p>
-                    <p className="truncate text-[9.5px] text-on-surface-variant/40">
+                    <p className="truncate text-body-small text-on-surface-variant">
                       {album.artist}
                     </p>
                   </div>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-[11px] font-semibold tabular-nums text-on-surface-variant/70">
+                    <span className="text-label-large tabular-nums text-on-surface-variant">
                       {albumScore(album).toFixed(1)}
                     </span>
-                    <span className="text-[8px] font-medium text-on-surface-variant/35">
+                    <span className="text-label-small text-on-surface-variant">
                       /10
                     </span>
                   </div>
@@ -389,18 +389,18 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
           )}
         </section>
 
-        <section className="min-w-0 rounded-[26px] bg-surface-container p-5 sm:p-6">
-          <h2 className="font-display text-[18px] font-bold tracking-tight">
+        <section className="min-w-0 rounded-md bg-surface-container p-5 sm:p-6">
+          <h2 className="font-display text-title-large">
             What you reach for
           </h2>
           <div className="mt-5 space-y-4">
             {genres.map((genre) => (
               <div key={genre.name}>
                 <div className="flex items-center justify-between gap-3">
-                  <span className="truncate text-[11px] font-medium text-on-surface-variant/75">
+                  <span className="truncate text-body-small font-medium text-on-surface-variant">
                     {genre.name}
                   </span>
-                  <span className="text-[9px] tabular-nums text-on-surface-variant/35">
+                  <span className="text-label-small tabular-nums text-on-surface-variant">
                     {plural(genre.count, "album")}
                   </span>
                 </div>
@@ -416,14 +416,14 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
         </section>
       </div>
 
-      <section className="mt-4 min-w-0 rounded-[26px] bg-surface-container p-5 sm:p-6">
+      <section className="mt-4 min-w-0 rounded-md bg-surface-container p-5 sm:p-6">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="font-display text-[18px] font-bold tracking-tight">
+            <h2 className="font-display text-title-large">
               Recently added
             </h2>
           </div>
-          <span className="text-[10px] text-on-surface-variant/35">Latest four</span>
+          <span className="text-label-medium text-on-surface-variant">Latest four</span>
         </div>
         <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {recent.map((album) => (
@@ -431,7 +431,7 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
               key={album.id}
               type="button"
               onClick={() => onOpenAlbum(album.id)}
-              className="group flex items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-white/3"
+              className="group flex min-h-14 items-center gap-3 rounded-sm p-2 text-left transition-colors hover:bg-on-surface/6"
             >
               <AlbumCover
                 title={album.title}
@@ -439,14 +439,14 @@ export function StatsPage({ albums, onOpenAlbum, onAdd }: StatsPageProps) {
                 cover={album.cover}
                 accent={album.accent}
                 className="h-11 w-11 shrink-0"
-                rounded="rounded-[13px]"
+                rounded="rounded-sm"
                 iconSize={13}
               />
               <div className="min-w-0">
-                <p className="truncate text-[11.5px] font-semibold text-on-surface/90">
+                <p className="truncate text-body-medium font-medium text-on-surface">
                   {album.title}
                 </p>
-                <p className="truncate text-[9.5px] text-on-surface-variant/40">
+                <p className="truncate text-body-small text-on-surface-variant">
                   {formatDate(album.addedAt)
                     ? `Added ${formatDate(album.addedAt)}`
                     : "No date"}
@@ -469,19 +469,19 @@ interface MetricCardProps {
 
 function MetricCard({ icon, label, value, detail }: MetricCardProps) {
   return (
-    <div className="rounded-[24px] bg-surface-container p-4 sm:p-5">
+    <div className="rounded-md bg-surface-container p-4 sm:p-5">
       <div className="flex items-center justify-between">
         <span className="grid h-8 w-8 place-items-center rounded-full bg-primary-container text-on-primary-container">
           {icon}
         </span>
-        <span className="text-[9px] text-on-surface-variant/35">
+        <span className="text-label-small text-on-surface-variant">
           {detail}
         </span>
       </div>
-      <p className="mt-4 font-display text-[28px] font-bold leading-none tracking-[-0.03em] text-on-surface">
+      <p className="mt-4 font-display text-headline-medium text-on-surface">
         {value}
       </p>
-      <p className="mt-1.5 text-[10px] text-on-surface-variant/50">{label}</p>
+      <p className="mt-1.5 text-label-medium text-on-surface-variant">{label}</p>
     </div>
   );
 }

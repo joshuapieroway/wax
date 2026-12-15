@@ -96,8 +96,8 @@ export function ScoreInput({
         size === "md" && "h-10 gap-1.5 px-2.5",
         value > 0
           ? ""
-          : "bg-white/[0.03] text-on-surface-variant/70 hover:bg-white/[0.06]",
-        focused && "ring-2 ring-white/15",
+          : "bg-on-surface/6 text-on-surface-variant hover:bg-on-surface/12",
+        focused && "ring-2 ring-primary",
         className,
       )}
       style={
@@ -147,18 +147,18 @@ export function ScoreInput({
           }
         }}
         className={cn(
-          "bg-transparent text-center font-bold tabular-nums outline-none placeholder:text-on-surface-variant/45",
-          size === "xs" && "w-8 text-[10px]",
-          size === "sm" && "w-9 text-[11px]",
-          size === "md" && "w-11 text-[13px]",
+          "bg-transparent text-center font-bold tabular-nums outline-none placeholder:text-on-surface-variant",
+          size === "xs" && "w-8 text-label-small",
+          size === "sm" && "w-9 text-label-medium",
+          size === "md" && "w-11 text-label-large",
         )}
         style={tone ? { color: tone.text, textShadow: tone.glow } : undefined}
       />
       <span
         className={cn(
           "font-medium tabular-nums",
-          tone ? "" : "text-on-surface-variant/50",
-          size === "xs" ? "text-[8px]" : size === "sm" ? "text-[9px]" : "text-[10px]",
+          tone ? "" : "text-on-surface-variant",
+          size === "xs" ? "text-label-small" : "text-label-small",
         )}
         style={tone ? { color: tone.text, opacity: 0.72 } : undefined}
       >
@@ -241,7 +241,7 @@ export function ScoreControl({
           <div
             ref={fieldRef}
             className={cn(
-              "inline-flex items-center rounded-2xl transition-colors",
+              "inline-flex items-center rounded-md transition-colors",
               tone ? "px-2.5 py-1" : "py-1",
             )}
             style={
@@ -289,16 +289,16 @@ export function ScoreControl({
                 }
               }}
               className={cn(
-                "bg-transparent text-center font-display font-bold leading-none tracking-[-0.04em] text-on-surface outline-none tabular-nums placeholder:text-on-surface-variant/45",
-                compact ? "w-[78px] text-[30px]" : "w-[100px] text-[42px]",
+                "bg-transparent text-center font-display font-bold leading-none text-on-surface outline-none tabular-nums placeholder:text-on-surface-variant",
+                compact ? "w-[84px] text-display-small" : "w-[112px] text-display-medium",
               )}
               style={tone ? { color: tone.text, textShadow: tone.glow } : undefined}
             />
           </div>
-          <span className="text-[11px] font-medium text-on-surface-variant/60">/ 10</span>
+          <span className="text-label-medium text-on-surface-variant">/ 10</span>
         </div>
         {showCaption ? (
-          <p className="mt-1.5 text-center text-[10px] text-on-surface-variant/65">{label}</p>
+          <p className="mt-1.5 text-center text-label-medium text-on-surface-variant">{label}</p>
         ) : null}
       </div>
     </div>
@@ -319,7 +319,7 @@ export function ScoreBadge({
   return (
     <span
       className={cn(
-        "inline-flex h-7 items-center gap-0.5 rounded-full px-2.5 font-display text-[13px] font-bold leading-none tabular-nums",
+        "inline-flex h-7 items-center gap-0.5 rounded-full px-2.5 font-display text-label-large leading-none tabular-nums",
         className,
       )}
       style={
@@ -334,7 +334,7 @@ export function ScoreBadge({
       }
     >
       {value.toFixed(1)}
-      {showSuffix ? <span className="text-[8px] font-medium opacity-70">/10</span> : null}
+      {showSuffix ? <span className="text-label-small font-medium opacity-80">/10</span> : null}
     </span>
   );
 }

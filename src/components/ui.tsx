@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Check, ChevronDown, X } from "lucide-react";
 import { cn } from "../lib/utils";
+import { useModalFocus } from "../lib/useModalFocus";
 
 type ButtonVariant = "filled" | "tonal" | "outlined" | "text" | "ghost" | "danger";
 type ButtonSize = "sm" | "md" | "lg";
@@ -20,24 +21,27 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   trailingIcon?: ReactNode;
 }
 
+/* M3 Expressive button color roles. Interaction is carried by the shared
+   state layer, so variants only set their enabled and disabled colors. */
 const variants: Record<ButtonVariant, string> = {
   filled:
-    "bg-primary text-on-primary hover:shadow-m3-2 hover:brightness-105 disabled:bg-on-surface/12 disabled:text-on-surface/38 disabled:shadow-none",
+    "bg-primary text-on-primary disabled:bg-on-surface/12 disabled:text-on-surface/38 disabled:shadow-none",
   tonal:
-    "bg-secondary-container text-on-secondary-container hover:brightness-125 disabled:bg-on-surface/8 disabled:text-on-surface/38",
+    "bg-secondary-container text-on-secondary-container disabled:bg-on-surface/12 disabled:text-on-surface/38",
   outlined:
-    "border border-outline text-on-surface hover:bg-white/5 disabled:border-on-surface/12 disabled:text-on-surface/38",
-  text: "text-on-surface-variant hover:bg-white/6 hover:text-on-surface disabled:text-on-surface/38",
-  ghost:
-    "text-on-surface-variant hover:bg-white/6 hover:text-on-surface disabled:text-on-surface/38",
+    "border border-outline text-on-surface-variant hover:border-on-surface disabled:border-on-surface/12 disabled:text-on-surface/38",
+  text: "text-primary disabled:text-on-surface/38",
+  ghost: "text-on-surface-variant disabled:text-on-surface/38",
   danger:
-    "bg-error-container text-on-error-container hover:brightness-110 disabled:bg-on-surface/8 disabled:text-on-surface/38",
+    "bg-error-container text-on-error-container disabled:bg-on-surface/12 disabled:text-on-surface/38",
 };
 
+/* M3 Expressive button sizes: small 40dp, medium 48dp, large 56dp. Small
+   keeps a 48dp touch target without growing its visible container. */
 const sizes: Record<ButtonSize, string> = {
-  sm: "h-10 gap-1.5 rounded-full px-4 text-[12.5px] font-semibold tracking-[0.01em]",
-  md: "h-11 gap-2 rounded-full px-6 text-[13.5px] font-semibold tracking-[0.01em]",
-  lg: "h-14 gap-2 rounded-full px-7 text-[15px] font-semibold tracking-[0.01em]",
+  sm: "h-10 touch-target gap-1.5 rounded-full px-4 text-label-large",
+  md: "h-12 gap-2 rounded-full px-6 text-label-large",
+  lg: "h-14 gap-2 rounded-full px-6 text-title-medium",
 };
 
 export function Button({
@@ -90,8 +94,8 @@ export function IconButton({
       title={label}
       className={cn(
         "press state-layer grid shrink-0 place-items-center rounded-full",
-        size === "sm" && "h-9 w-9",
-        size === "md" && "h-11 w-11",
+        size === "sm" && "h-10 w-10 touch-target",
+        size === "md" && "h-12 w-12",
         size === "lg" && "h-14 w-14",
         variant === "ghost" && "text-on-surface-variant hover:text-on-surface",
         variant === "tonal" &&
@@ -120,10 +124,10 @@ export function Chip({ selected = false, onClick, children, className }: ChipPro
       onClick={onClick}
       aria-pressed={selected}
       className={cn(
-        "press inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-[12.5px] font-medium tracking-[0.01em]",
+        "press state-layer touch-target inline-flex h-8 items-center gap-1.5 rounded-sm border px-3 text-label-large",
         selected
-          ? "bg-secondary-container font-semibold text-on-secondary-container"
-          : "bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface",
+          ? "border-transparent bg-secondary-container text-on-secondary-container"
+          : "border-outline bg-transparent text-on-surface-variant hover:text-on-surface",
         className,
       )}
     >
@@ -141,7 +145,7 @@ export function SectionLabel({ children, className }: SectionLabelProps) {
   return (
     <p
       className={cn(
-        "text-[10.5px] font-bold uppercase tracking-[0.14em] text-on-surface-variant/55",
+        "text-label-medium uppercase tracking-[0.08em] text-on-surface-variant",
         className,
       )}
     >
@@ -269,22 +273,22 @@ export function Select<T extends string>({
         onClick={() => (open ? close() : openMenu())}
         onKeyDown={onKeyDown}
         className={cn(
-          "press group flex h-10 w-full items-center gap-2 rounded-full bg-surface-container-high pl-3.5 pr-3 text-[12px] font-medium text-on-surface-variant outline-none",
-          "hover:bg-surface-container-highest hover:text-on-surface",
-          "focus-visible:ring-2 focus-visible:ring-primary/25",
+          "press state-layer group flex h-12 w-full items-center gap-2 rounded-full bg-surface-container-high pl-4 pr-3 text-label-large text-on-surface-variant outline-none",
+          "hover:text-on-surface",
+          "focus-visible:ring-2 focus-visible:ring-primary",
           open && "bg-surface-container-highest text-on-surface",
         )}
       >
         {icon ? (
-          <span className="shrink-0 text-on-surface-variant/55 transition-colors group-hover:text-on-surface-variant/80">
+          <span className="shrink-0 text-on-surface-variant transition-colors group-hover:text-on-surface">
             {icon}
           </span>
         ) : null}
         <span className="min-w-0 flex-1 truncate text-left">{selected?.label}</span>
         <ChevronDown
-          size={13}
+          size={18}
           className={cn(
-            "shrink-0 text-on-surface-variant/55 transition-transform duration-200",
+            "shrink-0 text-on-surface-variant transition-transform duration-200",
             open && "rotate-180",
           )}
         />
@@ -297,7 +301,7 @@ export function Select<T extends string>({
           aria-label={label}
           aria-activedescendant={`${menuId}-${activeIndex}`}
           className={cn(
-            "dropdown-enter absolute top-full z-50 mt-2 w-full overflow-hidden rounded-[24px] border border-outline-variant/70 bg-surface-container-high p-1.5 shadow-m3-3",
+            "dropdown-enter absolute top-full z-50 mt-2 w-full overflow-hidden rounded-xs border border-outline-variant bg-surface-container p-2 shadow-m3-2",
             align === "end" ? "right-0" : "left-0",
           )}
         >
@@ -315,15 +319,15 @@ export function Select<T extends string>({
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => choose(index)}
                 className={cn(
-                  "press flex w-full items-center gap-2 rounded-full px-3.5 py-2.5 text-left text-[12.5px]",
+                  "press state-layer flex h-12 w-full items-center gap-2 rounded-xs px-3 text-left text-label-large",
                   isActive
-                    ? "bg-surface-container-highest text-on-surface"
+                    ? "bg-on-surface/8 text-on-surface"
                     : "text-on-surface-variant",
-                  isSelected && "bg-primary-container font-semibold text-on-primary-container",
+                  isSelected && "bg-secondary-container text-on-secondary-container",
                 )}
               >
                 <span className="min-w-0 flex-1 truncate">{option.label}</span>
-                {isSelected ? <Check size={13} className="shrink-0 text-primary" /> : null}
+                {isSelected ? <Check size={18} className="shrink-0" /> : null}
               </button>
             );
           })}
@@ -348,19 +352,27 @@ export function Switch({ checked, onChange, label }: SwitchProps) {
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={cn(
-        "press relative h-7 w-12 shrink-0 rounded-full outline-none",
-        "focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-low",
-        checked ? "bg-primary" : "bg-surface-container-highest",
+        "press group grid h-12 w-[52px] shrink-0 place-items-center rounded-full outline-none",
+        "focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-high",
       )}
     >
       <span
         className={cn(
-          "absolute top-1/2 h-5 w-5 -translate-y-1/2 rounded-full transition-all duration-300",
+          "relative block h-8 w-[52px] rounded-full border-2 transition-colors duration-200",
           checked
-            ? "left-[26px] bg-on-primary shadow-m3-1"
-            : "left-1 bg-on-surface-variant/60",
+            ? "border-primary bg-primary"
+            : "border-outline bg-surface-container-highest",
         )}
-      />
+      >
+        <span
+          className={cn(
+            "absolute top-1/2 -translate-y-1/2 rounded-full transition-all duration-200",
+            checked
+              ? "left-[22px] h-6 w-6 bg-on-primary"
+              : "left-[6px] h-4 w-4 bg-outline group-hover:bg-on-surface-variant",
+          )}
+        />
+      </span>
     </button>
   );
 }
@@ -385,32 +397,9 @@ export function Dialog({
   width = "max-w-md",
 }: DialogProps) {
   const titleId = useId();
+  const descriptionId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
-  // Keep the latest handler without restarting the effect (and stealing focus
-  // back to the panel) every time the parent re-renders.
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.activeElement as HTMLElement | null;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onCloseRef.current();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    const timer = window.setTimeout(() => {
-      panelRef.current
-        ?.querySelector<HTMLElement>(
-          "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])",
-        )
-        ?.focus();
-    }, 40);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      window.clearTimeout(timer);
-      previous?.focus();
-    };
-  }, [open]);
+  useModalFocus(open, panelRef, onClose);
 
   if (!open) return null;
 
@@ -419,7 +408,7 @@ export function Dialog({
       <button
         type="button"
         aria-label="Close dialog"
-        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 bg-scrim/60 backdrop-blur-sm"
         onClick={onClose}
       />
       <div
@@ -427,8 +416,10 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
+        tabIndex={-1}
         className={cn(
-          "dialog-enter relative z-10 flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-[32px] bg-surface-container-high shadow-m3-3",
+          "dialog-enter relative z-10 flex max-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden rounded-xl bg-surface-container-high shadow-m3-3 outline-none",
           width,
         )}
       >
@@ -436,21 +427,26 @@ export function Dialog({
           <div>
             <h2
               id={titleId}
-              className="font-display text-[23px] font-bold leading-tight tracking-[-0.02em] text-on-surface"
+              className="font-display text-headline-small text-on-surface"
             >
               {title}
             </h2>
             {description ? (
-              <p className="mt-1.5 text-[13px] leading-relaxed text-on-surface-variant">
+              <p
+                id={descriptionId}
+                className="mt-2 text-body-medium text-on-surface-variant"
+              >
                 {description}
               </p>
             ) : null}
           </div>
           <IconButton label="Close" size="sm" onClick={onClose}>
-            <X size={17} />
+            <X size={20} />
           </IconButton>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-4">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-4">
+          {children}
+        </div>
         {footer ? <div className="flex justify-end gap-2 px-6 pb-6 pt-2">{footer}</div> : null}
       </div>
     </div>
@@ -476,22 +472,24 @@ export function FormField({
 }: FormFieldProps) {
   return (
     <label className={cn("block", className)}>
-      <span className="mb-2 flex items-center gap-1 text-[12.5px] font-semibold tracking-[0.01em] text-on-surface-variant">
+      <span className="mb-2 flex items-center gap-1 text-label-large text-on-surface-variant">
         {label}
         {required ? <span className="text-primary">*</span> : null}
       </span>
       {children}
       {error ? (
-        <span className="mt-1.5 block text-[11px] text-error">{error}</span>
+        <span className="mt-1.5 block text-body-small text-error">{error}</span>
       ) : hint ? (
-        <span className="mt-1.5 block text-[11px] text-on-surface-variant/65">{hint}</span>
+        <span className="mt-1.5 block text-body-small text-on-surface-variant">{hint}</span>
       ) : null}
     </label>
   );
 }
 
+/* M3 outlined text field: 56dp container, 4dp corners, 1dp outline, and a
+   primary boundary in focus. */
 export const inputClassName =
-  "h-12 w-full rounded-[18px] border border-outline-variant/70 bg-surface-container-high px-4 text-[14px] text-on-surface placeholder:text-on-surface-variant/45 transition-all hover:border-outline focus:border-primary focus:bg-surface-container-highest focus:outline-none focus:ring-4 focus:ring-primary/12";
+  "h-14 w-full rounded-xs border border-outline bg-surface-container-high px-4 text-body-large text-on-surface caret-primary placeholder:text-on-surface-variant transition-colors hover:border-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary";
 
 export const textareaClassName =
-  "w-full resize-none rounded-[20px] border border-outline-variant/70 bg-surface-container-high px-4 py-3.5 text-[14px] leading-relaxed text-on-surface placeholder:text-on-surface-variant/45 transition-all hover:border-outline focus:border-primary focus:bg-surface-container-highest focus:outline-none focus:ring-4 focus:ring-primary/12";
+  "w-full resize-none rounded-xs border border-outline bg-surface-container-high px-4 py-3.5 text-body-large text-on-surface caret-primary placeholder:text-on-surface-variant transition-colors hover:border-on-surface focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary";

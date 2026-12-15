@@ -143,22 +143,22 @@ export function FilterSortMenu<F extends string, S extends string>({
         onClick={() => (open ? close() : openMenu())}
         onKeyDown={onKeyDown}
         className={cn(
-          "press group flex h-11 w-full items-center gap-2 rounded-full bg-surface-container-high pl-4 pr-3 text-[12.5px] font-medium tracking-[0.01em] text-on-surface-variant outline-none",
-          "hover:bg-surface-container-highest hover:text-on-surface",
-          "focus-visible:ring-2 focus-visible:ring-primary/25",
+          "press state-layer group flex h-12 w-full items-center gap-2 rounded-full bg-surface-container-high pl-4 pr-3 text-label-large text-on-surface-variant outline-none",
+          "hover:text-on-surface",
+          "focus-visible:ring-2 focus-visible:ring-primary",
           open && "bg-surface-container-highest text-on-surface",
         )}
       >
-        <span className="shrink-0 text-on-surface-variant/55 transition-colors group-hover:text-on-surface-variant/80">
-          <SlidersHorizontal size={15} />
+        <span className="shrink-0 text-on-surface-variant transition-colors group-hover:text-on-surface">
+          <SlidersHorizontal size={18} />
         </span>
         <span className="min-w-0 flex-1 truncate text-left">
           {filterLabel} · {sortLabel}
         </span>
         <ChevronDown
-          size={15}
+          size={18}
           className={cn(
-            "shrink-0 text-on-surface-variant/55 transition-transform duration-200",
+            "shrink-0 text-on-surface-variant transition-transform duration-200",
             open && "rotate-180",
           )}
         />
@@ -168,7 +168,7 @@ export function FilterSortMenu<F extends string, S extends string>({
         <div
           role="menu"
           aria-label={label}
-          className="dropdown-enter absolute right-0 top-full z-50 mt-2 w-full overflow-hidden rounded-[26px] border border-outline-variant/70 bg-surface-container-high p-2 shadow-m3-3"
+          className="dropdown-enter absolute right-0 top-full z-50 mt-2 w-full overflow-hidden rounded-xs border border-outline-variant bg-surface-container p-2 shadow-m3-2"
         >
           {menuOptions.map((option, index) => {
             const isSelected =
@@ -181,10 +181,10 @@ export function FilterSortMenu<F extends string, S extends string>({
                 {startsGroup ? (
                   <p
                     className={cn(
-                      "px-3.5 pb-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-on-surface-variant/40",
+                      "px-3 pb-1 text-label-medium uppercase tracking-[0.08em] text-on-surface-variant",
                       index === 0
                         ? "pt-1.5"
-                        : "mt-1 border-t border-outline-variant/50 pt-3",
+                        : "mt-1 border-t border-outline-variant pt-3",
                     )}
                   >
                     {option.kind === "filter" ? filterHeading : sortHeading}
@@ -198,16 +198,16 @@ export function FilterSortMenu<F extends string, S extends string>({
                   onMouseEnter={() => setActiveIndex(index)}
                   onClick={() => choose(index)}
                   className={cn(
-                    "press flex w-full items-center gap-2 rounded-full px-3.5 py-2.5 text-left text-[12.5px]",
+                    "press state-layer flex h-12 w-full items-center gap-2 rounded-xs px-3 text-left text-label-large",
                     isActive
-                      ? "bg-surface-container-highest text-on-surface"
+                      ? "bg-on-surface/8 text-on-surface"
                       : "text-on-surface-variant",
-                    isSelected && "bg-primary-container font-semibold text-on-primary-container",
+                    isSelected && "bg-secondary-container text-on-secondary-container",
                   )}
                 >
                   <span className="min-w-0 flex-1 truncate">{option.label}</span>
                   {isSelected ? (
-                    <Check size={14} className="shrink-0" />
+                    <Check size={18} className="shrink-0" />
                   ) : null}
                 </button>
               </Fragment>

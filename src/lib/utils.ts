@@ -1,6 +1,32 @@
 import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
 import type { Album, Track } from "../types";
+
+// tailwind-merge must know the M3 type scale, otherwise it classifies
+// `text-label-large` as a color and drops a real color class beside it.
+const twMerge = extendTailwindMerge({
+  extend: {
+    theme: {
+      text: [
+        "display-large",
+        "display-medium",
+        "display-small",
+        "headline-large",
+        "headline-medium",
+        "headline-small",
+        "title-large",
+        "title-medium",
+        "title-small",
+        "body-large",
+        "body-medium",
+        "body-small",
+        "label-large",
+        "label-medium",
+        "label-small",
+      ],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));

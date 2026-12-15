@@ -40,15 +40,15 @@ function DockTab({ label, icon: Icon, selected = false, onClick }: DockTabProps)
       className={cn(
         "press flex h-12 shrink-0 items-center justify-center overflow-hidden rounded-full transition-[width] duration-300 ease-[var(--ease-emphasized)]",
         selected
-          ? "dock-pill w-[108px] gap-2 px-3.5"
+          ? "dock-pill w-[116px] gap-2 px-3.5"
           : "dock-tab w-12 gap-0",
       )}
     >
       <Icon size={20} strokeWidth={selected ? 2.35 : 2} className="shrink-0" />
       <span
         className={cn(
-          "overflow-hidden whitespace-nowrap font-display text-[11.5px] font-bold leading-none tracking-[-0.01em] transition-[max-width,opacity] duration-300 ease-[var(--ease-emphasized)]",
-          selected ? "max-w-[64px] opacity-100" : "max-w-0 opacity-0",
+          "overflow-hidden whitespace-nowrap text-label-medium transition-[max-width,opacity] duration-300 ease-[var(--ease-emphasized)]",
+          selected ? "max-w-[72px] opacity-100" : "max-w-0 opacity-0",
         )}
       >
         {label}
@@ -77,7 +77,7 @@ export function MobileNav({ view, onNavigate }: MobileNavProps) {
       aria-label="Mobile navigation"
       className="fixed inset-x-0 bottom-0 z-[60] px-3 pb-[calc(0.125rem+var(--safe-bottom))] lg:hidden"
     >
-      <div className="pill-dock mx-auto flex h-[76px] w-fit max-w-[430px] items-center gap-2 rounded-[38px] px-3">
+      <div className="pill-dock mx-auto flex h-20 w-fit max-w-[430px] items-center gap-2 rounded-full px-3">
         {items.map((item) => (
           <DockTab
             key={item.id}

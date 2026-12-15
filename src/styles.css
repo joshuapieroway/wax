@@ -20,8 +20,10 @@
   --color-inverse-surface: #f5f5f6;
   --color-inverse-on-surface: #0a0a0b;
 
-  --color-outline: #2b2b30;
-  --color-outline-variant: #1d1d21;
+  /* Boundaries need 3:1 against the canvas; dividers stay quieter. These match
+     the tonal mixes theme.ts derives for the default mint palette. */
+  --color-outline: #55555c;
+  --color-outline-variant: #26262b;
 
   --color-primary: #a9f5d0;
   --color-on-primary: #0d1a14;
@@ -29,11 +31,12 @@
   --color-on-primary-container: #d9fceb;
   --color-primary-fixed: #d9fceb;
   --color-primary-fixed-dim: #a9f5d0;
+  --color-inverse-primary: #2f6b52;
 
   --color-secondary: #b5b5bd;
   --color-on-secondary: #1a1a1c;
-  --color-secondary-container: #17171a;
-  --color-on-secondary-container: #f5f5f6;
+  --color-secondary-container: #2b2b31;
+  --color-on-secondary-container: #e8e8ed;
 
   --color-tertiary: #c2f7e0;
   --color-on-tertiary: #0d1a14;
@@ -46,23 +49,94 @@
   --color-on-error-container: #ffd4d4;
 
   --color-success: #77777f;
+  --color-scrim: #000000;
+  --color-surface-tint: #a9f5d0;
 
-  --radius-xs: 8px;
-  --radius-sm: 13px;
-  --radius-md: 18px;
-  --radius-lg: 26px;
-  --radius-xl: 34px;
-  --radius-2xl: 40px;
+  /* M3 shape scale. Rectangular surfaces only use these steps. */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 28px;
 
-  /* M3 Expressive motion: a spring for direct manipulation and an
-     emphasized curve for spatial transitions. */
+  /* M3 type scale. Display, headline and title styles are Manrope; body and
+     label styles are Inter. Weights follow the emphasized expressive set. */
+  --text-display-large: 57px;
+  --text-display-large--line-height: 64px;
+  --text-display-large--letter-spacing: -0.25px;
+  --text-display-large--font-weight: 700;
+  --text-display-medium: 45px;
+  --text-display-medium--line-height: 52px;
+  --text-display-medium--font-weight: 700;
+  --text-display-small: 36px;
+  --text-display-small--line-height: 44px;
+  --text-display-small--font-weight: 700;
+
+  --text-headline-large: 32px;
+  --text-headline-large--line-height: 40px;
+  --text-headline-large--font-weight: 700;
+  --text-headline-medium: 28px;
+  --text-headline-medium--line-height: 36px;
+  --text-headline-medium--font-weight: 700;
+  --text-headline-small: 24px;
+  --text-headline-small--line-height: 32px;
+  --text-headline-small--font-weight: 700;
+
+  --text-title-large: 22px;
+  --text-title-large--line-height: 28px;
+  --text-title-large--font-weight: 700;
+  --text-title-medium: 16px;
+  --text-title-medium--line-height: 24px;
+  --text-title-medium--font-weight: 600;
+  --text-title-small: 14px;
+  --text-title-small--line-height: 20px;
+  --text-title-small--font-weight: 600;
+
+  --text-body-large: 16px;
+  --text-body-large--line-height: 24px;
+  --text-body-large--letter-spacing: 0.5px;
+  --text-body-medium: 14px;
+  --text-body-medium--line-height: 20px;
+  --text-body-medium--letter-spacing: 0.25px;
+  --text-body-small: 12px;
+  --text-body-small--line-height: 16px;
+  --text-body-small--letter-spacing: 0.4px;
+
+  --text-label-large: 14px;
+  --text-label-large--line-height: 20px;
+  --text-label-large--letter-spacing: 0.1px;
+  --text-label-large--font-weight: 600;
+  --text-label-medium: 12px;
+  --text-label-medium--line-height: 16px;
+  --text-label-medium--letter-spacing: 0.5px;
+  --text-label-medium--font-weight: 600;
+  --text-label-small: 11px;
+  --text-label-small--line-height: 16px;
+  --text-label-small--letter-spacing: 0.5px;
+  --text-label-small--font-weight: 600;
+
+  /* M3 motion: a spring for direct manipulation and the emphasized curve for
+     spatial transitions, with the standard duration steps. */
+  --duration-short-2: 100ms;
+  --duration-short-4: 200ms;
+  --duration-medium-1: 250ms;
+  --duration-medium-2: 300ms;
+  --duration-medium-4: 400ms;
+  --duration-long-2: 500ms;
+  --duration-long-4: 600ms;
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+  --ease-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
   --ease-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
 
+  /* M3 elevation levels. */
   --shadow-m3-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
   --shadow-m3-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
   --shadow-m3-3: 0 4px 8px 3px rgb(0 0 0 / 0.15), 0 1px 3px rgb(0 0 0 / 0.3);
+  --shadow-m3-4: 0 6px 10px 4px rgb(0 0 0 / 0.15), 0 2px 3px rgb(0 0 0 / 0.3);
+  --shadow-m3-5: 0 8px 12px 6px rgb(0 0 0 / 0.15), 0 4px 4px rgb(0 0 0 / 0.3);
 }
 
 /* System bar insets. The Android shell writes these from the real window
@@ -159,39 +233,48 @@
   }
 
   .page-enter {
-    animation: page-enter 460ms var(--ease-emphasized) both;
+    animation: page-enter var(--duration-medium-4) var(--ease-emphasized) both;
   }
 
   .fade-up {
-    animation: fade-up 560ms var(--ease-spring) both;
+    animation: fade-up var(--duration-long-2) var(--ease-spring) both;
   }
 
   .dialog-enter {
-    animation: dialog-enter 340ms var(--ease-spring) both;
+    animation: dialog-enter var(--duration-medium-2) var(--ease-spring) both;
   }
 
   .toast-enter {
-    animation: toast-enter 420ms var(--ease-spring) both;
+    animation: toast-enter var(--duration-medium-2) var(--ease-spring) both;
   }
 
   .dropdown-enter {
-    animation: dropdown-enter 220ms var(--ease-spring) both;
+    animation: dropdown-enter var(--duration-short-4) var(--ease-standard-decelerate) both;
     transform-origin: top;
+  }
+
+  /* The phone search icon expands into a bar that spans the top app bar. */
+  .search-expand {
+    animation: search-expand var(--duration-medium-1)
+      var(--ease-emphasized-decelerate) both;
+    transform-origin: left center;
   }
 
   /* Every tappable surface squashes slightly, the M3 Expressive "press". */
   .press {
     transition:
-      transform 220ms var(--ease-spring),
-      background-color 200ms ease,
-      color 200ms ease,
-      box-shadow 220ms ease;
+      transform var(--duration-short-4) var(--ease-spring),
+      background-color var(--duration-short-4) var(--ease-standard),
+      color var(--duration-short-4) var(--ease-standard),
+      border-color var(--duration-short-4) var(--ease-standard),
+      box-shadow var(--duration-short-4) var(--ease-standard);
   }
 
   .press:active:not(:disabled) {
-    transform: scale(0.955);
+    transform: scale(0.96);
   }
 
+  /* M3 state layers: hover 8%, focus 10%, pressed 10%, dragged 16%. */
   .state-layer {
     position: relative;
     isolation: isolate;
@@ -205,15 +288,34 @@
     background: currentColor;
     opacity: 0;
     content: "";
-    transition: opacity 160ms ease;
+    transition: opacity var(--duration-short-2) var(--ease-standard);
   }
 
   .state-layer:hover::after {
     opacity: 0.08;
   }
 
+  .state-layer:focus-visible::after {
+    opacity: 0.1;
+  }
+
   .state-layer:active::after {
-    opacity: 0.12;
+    opacity: 0.1;
+  }
+
+  /* Keeps compact visuals at M3's 48dp minimum target. */
+  .touch-target {
+    position: relative;
+  }
+
+  .touch-target::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 48px;
+    height: 48px;
+    content: "";
+    transform: translate(-50%, -50%);
   }
 
   .cover-shadow {
@@ -230,45 +332,36 @@
     text-shadow: 0 1px 12px rgb(0 0 0 / 0.35);
   }
 
-  /* Floating M3 Expressive dock: a compact tonal pill that hugs its four
-     destinations, with a soft sheen and a saturated pill for the active one. */
+  /* M3 Expressive navigation dock: surface-container with a
+     secondary-container active indicator. */
   .pill-dock {
-    border: 1px solid color-mix(in srgb, var(--color-outline) 70%, var(--color-primary) 10%);
-    background:
-      linear-gradient(
-        180deg,
-        color-mix(in srgb, var(--color-surface-container-highest) 62%, transparent),
-        transparent 44%
-      ),
-      var(--color-surface-container-high);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.07),
-      0 24px 52px -22px rgb(0 0 0 / 0.95);
+    border: 1px solid var(--color-outline-variant);
+    background: var(--color-surface-container);
+    box-shadow: var(--shadow-m3-2);
   }
 
   .dock-tab {
-    background:
-      linear-gradient(180deg, rgb(255 255 255 / 0.035), transparent 55%),
-      color-mix(in srgb, var(--color-surface-container-highest) 82%, transparent);
+    background: transparent;
     color: var(--color-on-surface-variant);
     transition:
-      background-color 220ms ease,
-      color 200ms ease,
-      transform 220ms var(--ease-spring);
+      background-color var(--duration-short-4) var(--ease-standard),
+      color var(--duration-short-4) var(--ease-standard),
+      transform var(--duration-short-4) var(--ease-spring);
   }
 
   .dock-tab:hover {
     color: var(--color-on-surface);
+    background: color-mix(in srgb, var(--color-on-surface) 8%, transparent);
   }
 
   .dock-pill {
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--color-primary) 92%, #ffffff 8%),
-      var(--color-primary)
-    );
-    color: var(--color-on-primary);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
+    background: var(--color-secondary-container);
+    color: var(--color-on-secondary-container);
+  }
+
+  .dock-pill:hover {
+    color: var(--color-on-secondary-container);
+    background: var(--color-secondary-container);
   }
 
   /* Pull-to-refresh: the contained M3 Expressive loading indicator, a 48dp
@@ -277,7 +370,7 @@
      opens a gap, following --pull-progress written by useElasticScroll. */
   .pull-indicator {
     position: fixed;
-    top: calc(var(--safe-top) + 72px - 48px);
+    top: calc(var(--safe-top) + 64px - 48px);
     left: 50%;
     z-index: 20;
     display: grid;
@@ -328,6 +421,17 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes search-expand {
+  from {
+    opacity: 0;
+    transform: scaleX(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
   }
 }
 

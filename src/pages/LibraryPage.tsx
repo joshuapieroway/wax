@@ -108,7 +108,7 @@ export function LibraryPage({
       <div className="mx-auto w-full max-w-[1680px] px-4 pb-[calc(6rem+var(--safe-bottom))] pt-7 sm:px-6 lg:px-8 lg:pt-9">
         <div className="mb-8 flex items-end justify-between gap-6">
           <div>
-            <h1 className="font-display text-[34px] font-bold leading-none tracking-[-0.04em] text-on-surface sm:text-[40px]">
+            <h1 className="font-display text-headline-medium text-on-surface sm:text-headline-large">
               {mode === "albums" ? "Albums" : "Library"}
             </h1>
           </div>
@@ -122,10 +122,10 @@ export function LibraryPage({
     <div className="mx-auto w-full max-w-[1680px] px-4 pb-[calc(6rem+var(--safe-bottom))] pt-4 sm:px-6 sm:pt-6 lg:px-8 lg:pt-9">
       <div className="fade-up flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-6">
         <div>
-          <h1 className="font-display text-[34px] font-bold leading-none tracking-[-0.04em] text-on-surface sm:text-[40px]">
+          <h1 className="font-display text-headline-medium text-on-surface sm:text-headline-large">
             {mode === "albums" ? "Albums" : "Library"}
           </h1>
-          <p className="mt-2 text-[13px] text-on-surface-variant/65 sm:mt-3">
+          <p className="mt-2 text-body-medium text-on-surface-variant sm:mt-3">
             {plural(albums.length, "album")} ·{" "}
             {ratedAlbums.length === albums.length
               ? "all rated"
@@ -134,31 +134,31 @@ export function LibraryPage({
         </div>
 
         <div className="hidden items-center gap-3 sm:flex">
-          <div className="flex items-center gap-2.5 rounded-2xl bg-surface-container px-3.5 py-2.5">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/6 text-on-surface-variant">
-              <Gauge size={15} />
+          <div className="flex items-center gap-3 rounded-md bg-surface-container px-4 py-3">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-surface-container-high text-on-surface-variant">
+              <Gauge size={20} />
             </span>
             <div>
-              <p className="text-[9px] font-medium text-on-surface-variant/50">
+              <p className="text-label-medium text-on-surface-variant">
                 Album average
               </p>
-              <p className="font-display text-[14px] font-bold leading-tight text-on-surface">
+              <p className="font-display text-title-medium text-on-surface">
                 {average > 0 ? average.toFixed(1) : "—"}
-                <span className="ml-0.5 text-[10px] font-medium text-on-surface-variant/40">/ 10</span>
+                <span className="ml-0.5 text-label-small text-on-surface-variant">/ 10</span>
               </p>
             </div>
           </div>
-          <div className="hidden items-center gap-2.5 rounded-2xl bg-surface-container px-3.5 py-2.5 sm:flex">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/6 text-on-surface-variant">
-              <Sparkles size={15} />
+          <div className="hidden items-center gap-3 rounded-md bg-surface-container px-4 py-3 sm:flex">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-surface-container-high text-on-surface-variant">
+              <Sparkles size={20} />
             </span>
             <div>
-              <p className="text-[9px] font-medium text-on-surface-variant/50">
+              <p className="text-label-medium text-on-surface-variant">
                 Song average
               </p>
-              <p className="font-display text-[14px] font-bold leading-tight text-on-surface">
+              <p className="font-display text-title-medium text-on-surface">
                 {songAverage > 0 ? songAverage.toFixed(1) : "—"}
-                <span className="ml-0.5 text-[10px] font-medium text-on-surface-variant/40">/ 10</span>
+                <span className="ml-0.5 text-label-small text-on-surface-variant">/ 10</span>
               </p>
             </div>
           </div>
@@ -167,7 +167,7 @@ export function LibraryPage({
 
       <div className="-mx-4 mt-4 px-4 py-2 sm:-mx-6 sm:mt-8 sm:px-6 sm:py-3 lg:-mx-8 lg:px-8">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="hidden text-[10px] tabular-nums text-on-surface-variant/35 sm:inline">
+          <span className="hidden text-label-medium tabular-nums text-on-surface-variant sm:inline">
             {visible.length} shown
           </span>
 
@@ -185,14 +185,14 @@ export function LibraryPage({
       </div>
 
       {visible.length === 0 ? (
-        <div className="mt-16 flex flex-col items-center justify-center rounded-[28px] bg-surface-container-low py-20 text-center">
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-surface-container-high text-on-surface-variant/60">
-            <SearchX size={23} />
+        <div className="mt-16 flex flex-col items-center justify-center rounded-lg bg-surface-container-low py-20 text-center">
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-surface-container-high text-on-surface-variant">
+            <SearchX size={24} />
           </span>
-          <h2 className="mt-4 font-display text-lg font-bold text-on-surface">
+          <h2 className="mt-4 font-display text-title-large text-on-surface">
             {query ? "No records match that search" : "Nothing in this view yet"}
           </h2>
-          <p className="mt-1.5 max-w-xs text-[12px] leading-relaxed text-on-surface-variant/60">
+          <p className="mt-1.5 max-w-xs text-body-medium text-on-surface-variant">
             {query
               ? "Try a different title, artist, genre, or song name."
               : "Add another album or switch back to all records."}
@@ -212,8 +212,8 @@ export function LibraryPage({
       )}
 
       {albums.length > 0 ? (
-        <div className="mt-14 flex items-center justify-center gap-2 text-[10px] text-on-surface-variant/30">
-          <Disc3 size={12} />
+        <div className="mt-14 flex items-center justify-center gap-2 text-body-small text-on-surface-variant">
+          <Disc3 size={14} />
           <span>
             {plural(totalSongs, "track")} on the shelf
             {songAverage > 0 ? `, ${songAverage.toFixed(1)} average song score` : ""}

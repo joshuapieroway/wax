@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  ArrowLeft,
   ChartNoAxesColumnIncreasing,
   Disc3,
   LibraryBig,
@@ -47,9 +48,13 @@ export function TopBar({
   overWash = false,
 }: TopBarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const mobileInputRef = useRef<HTMLInputElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [suggestOpen, setSuggestOpen] = useState(false);
+  // On phones the search collapses to an icon so the bar keeps its space;
+  // tapping it opens a search field that spans the whole bar.
+  const [searchOpen, setSearchOpen] = useState(false);
 
   // M3 top app bar: flat against the page at rest, tonal glass once content
   // starts moving underneath it.
@@ -71,16 +76,59 @@ export function TopBar({
         target?.isContentEditable;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        inputRef.current?.focus();
+        focusSearch();
       }
       if (event.key === "/" && !typing) {
         event.preventDefault();
-        inputRef.current?.focus();
+        focusSearch();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  // Desktop has room for the inline field; close the phone overlay if the
+  // window grows past the breakpoint.
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 640px)");
+    const onChange = () => {
+      if (media.matches) setSearchOpen(false);
+    };
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  // Navigation closes the expanded search so the query never stays hidden.
+  const searchOpenRef = useRef(false);
+  searchOpenRef.current = searchOpen;
+  useEffect(() => {
+    if (searchOpenRef.current) onSearch("");
+    setSearchOpen(false);
+    setSuggestOpen(false);
+  }, [view.name]);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const frame = window.requestAnimationFrame(() =>
+      mobileInputRef.current?.focus(),
+    );
+    return () => window.cancelAnimationFrame(frame);
+  }, [searchOpen]);
+
+  const focusSearch = () => {
+    if (window.matchMedia("(min-width: 640px)").matches) {
+      inputRef.current?.focus();
+      return;
+    }
+    setSearchOpen(true);
+    setSuggestOpen(Boolean(search.trim()));
+  };
+
+  const collapseSearch = () => {
+    setSearchOpen(false);
+    setSuggestOpen(false);
+    if (search) onSearch("");
+  };
 
   return (
     <header
@@ -88,7 +136,7 @@ export function TopBar({
       className={cn(
         "sticky top-0 z-30 shrink-0 border-b pt-[var(--safe-top)] transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300",
         scrolled
-          ? "border-white/[0.07] bg-surface/68 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.95)] backdrop-blur-2xl backdrop-saturate-150"
+          ? "border-outline-variant bg-surface/85 shadow-m3-2 backdrop-blur-2xl backdrop-saturate-150"
           : overWash
             ? "border-transparent bg-transparent"
             : "border-transparent bg-surface",
@@ -107,18 +155,83 @@ export function TopBar({
           scrolled ? "opacity-100" : "opacity-0",
         )}
       />
-      <div className="flex h-[72px] items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8">
+      {searchOpen ? (
+        <div className="search-expand absolute inset-0 z-20 flex items-center bg-surface px-4 pt-[var(--safe-top)]">
+          <div className="relative w-full">
+            <span className="absolute left-1 top-1/2 z-10 -translate-y-1/2">
+              <IconButton label="Close search" size="sm" onClick={collapseSearch}>
+                <ArrowLeft size={20} />
+              </IconButton>
+            </span>
+            <input
+              ref={mobileInputRef}
+              type="search"
+              value={search}
+              onChange={(event) => {
+                onSearch(event.target.value);
+                setSuggestOpen(true);
+              }}
+              onFocus={() => {
+                if (search.trim()) setSuggestOpen(true);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") collapseSearch();
+              }}
+              enterKeyHint="search"
+              placeholder="Search albums and songs"
+              aria-label="Search albums and songs"
+              className="h-14 w-full rounded-full border border-transparent bg-surface-container-high pl-14 pr-14 text-body-large text-on-surface caret-primary outline-none transition-colors placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary [&::-webkit-search-cancel-button]:hidden"
+            />
+            {search ? (
+              <span className="absolute right-1 top-1/2 -translate-y-1/2">
+                <IconButton
+                  label="Clear search"
+                  size="sm"
+                  onClick={() => {
+                    onSearch("");
+                    mobileInputRef.current?.focus();
+                  }}
+                >
+                  <X size={20} />
+                </IconButton>
+              </span>
+            ) : null}
+            {suggestOpen && search.trim() ? (
+              <SearchSuggestions
+                albums={albums}
+                query={search}
+                onPickAlbum={(albumId) => {
+                  setSuggestOpen(false);
+                  setSearchOpen(false);
+                  onPickAlbum(albumId);
+                }}
+                onPickTrack={(albumId, trackId) => {
+                  setSuggestOpen(false);
+                  setSearchOpen(false);
+                  onPickTrack(albumId, trackId);
+                }}
+              />
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+      <div
+        className={cn(
+          "flex h-16 items-center gap-3 px-4 sm:gap-4 sm:px-6 lg:px-8",
+          searchOpen && "invisible",
+        )}
+      >
         <button
           type="button"
           onClick={() => onNavigate({ name: "library" })}
-          className="group flex shrink-0 items-center gap-2.5"
+          className="group flex min-h-12 shrink-0 items-center gap-2.5"
           aria-label="Wax home"
         >
-          <span className="relative grid h-9 w-9 place-items-center rounded-full bg-primary text-on-primary transition-transform duration-300 group-hover:rotate-12">
-            <Disc3 size={18} strokeWidth={2.4} />
+          <span className="relative grid h-10 w-10 place-items-center rounded-full bg-primary text-on-primary transition-transform duration-300 group-hover:rotate-12">
+            <Disc3 size={20} strokeWidth={2.4} />
             <span className="absolute inset-[6px] rounded-full border border-on-primary/20" />
           </span>
-          <span className="font-display text-[21px] font-extrabold leading-none tracking-[-0.06em] text-on-surface">
+          <span className="font-display text-title-large text-on-surface">
             wax<span className="text-primary">.</span>
           </span>
         </button>
@@ -139,18 +252,16 @@ export function TopBar({
                 onClick={() => onNavigate({ name: item.name })}
                 aria-current={selected ? "page" : undefined}
                 className={cn(
-                  "press flex h-10 items-center gap-2 rounded-full px-4 text-[12.5px] font-medium tracking-[0.01em]",
+                  "press state-layer touch-target flex h-10 items-center gap-2 rounded-full px-4 text-label-large",
                   selected
-                    ? "bg-secondary-container font-semibold text-on-secondary-container"
-                    : "text-on-surface-variant/70 hover:bg-white/5 hover:text-on-surface",
+                    ? "bg-secondary-container text-on-secondary-container"
+                    : "text-on-surface-variant hover:text-on-surface",
                 )}
               >
                 <Icon
-                  size={15}
+                  size={18}
                   strokeWidth={selected ? 2.3 : 1.9}
-                  className={
-                    selected ? "text-on-secondary-container" : "text-on-surface-variant/55"
-                  }
+                  className={selected ? "text-on-secondary-container" : undefined}
                 />
                 {item.label}
               </button>
@@ -159,10 +270,19 @@ export function TopBar({
         </nav>
 
         <div className="ml-auto flex min-w-0 items-center gap-2">
-          <div className="relative min-w-0">
+          <IconButton
+            label="Search"
+            onClick={focusSearch}
+            aria-expanded={searchOpen}
+            className="sm:hidden"
+          >
+            <Search size={20} />
+          </IconButton>
+
+          <div className="relative hidden min-w-0 sm:block">
             <Search
-              size={15}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant/50"
+              size={18}
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant"
             />
             <input
               ref={inputRef}
@@ -185,8 +305,8 @@ export function TopBar({
               placeholder="Search"
               aria-label="Search albums and songs"
               className={cn(
-                "h-11 w-[132px] rounded-full border border-transparent bg-surface-container-high pl-10 pr-9 text-[12.5px] leading-[44px] text-on-surface outline-none transition-all placeholder:text-on-surface-variant/40 sm:w-[220px] sm:pr-16",
-                "hover:bg-surface-container-highest focus:w-[176px] focus:border-primary/45 focus:bg-surface-container-highest focus:ring-4 focus:ring-primary/12 sm:focus:w-[300px]",
+                "h-14 w-[160px] rounded-full border border-transparent bg-surface-container-high pl-12 pr-12 text-body-medium text-on-surface outline-none transition-all placeholder:text-on-surface-variant sm:w-[220px] sm:pr-16",
+                "hover:bg-surface-container-highest focus:w-[180px] focus:border-primary focus:bg-surface-container-highest focus:ring-1 focus:ring-primary sm:focus:w-[300px]",
                 "[&::-webkit-search-cancel-button]:hidden",
               )}
             />
@@ -198,13 +318,13 @@ export function TopBar({
                   onSearch("");
                   inputRef.current?.focus();
                 }}
-                className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-on-surface-variant hover:bg-white/8 hover:text-on-surface"
+                className="press state-layer absolute right-1 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full text-on-surface-variant hover:text-on-surface"
               >
-                <X size={14} />
+                <X size={18} />
               </button>
             ) : (
-              <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden h-5 -translate-y-1/2 items-center justify-center gap-0.5 rounded border border-white/10 bg-white/[0.04] px-1.5 font-sans text-[10px] font-semibold text-on-surface-variant/60 sm:inline-flex">
-                <span className="text-[11px] leading-none">⌘</span>
+              <kbd className="pointer-events-none absolute right-3 top-1/2 hidden h-6 -translate-y-1/2 items-center justify-center gap-0.5 rounded-sm border border-outline-variant bg-surface-container-highest px-1.5 font-sans text-label-medium text-on-surface-variant sm:inline-flex">
+                <span className="leading-none">⌘</span>
                 <span className="leading-none">K</span>
               </kbd>
             )}
@@ -229,17 +349,16 @@ export function TopBar({
             label="Settings"
             onClick={onSettings}
             variant="tonal"
-            className="hidden h-10 w-10 lg:grid"
+            className="hidden lg:grid"
           >
-            <Settings size={16} />
+            <Settings size={20} />
           </IconButton>
 
           <Button
             variant="filled"
             size="sm"
-            icon={<Plus size={15} />}
+            icon={<Plus size={18} />}
             onClick={onAdd}
-            className="h-11 px-4 sm:h-10 sm:px-4"
           >
             <span className="hidden sm:inline">Add album</span>
             <span className="sm:hidden">Add</span>

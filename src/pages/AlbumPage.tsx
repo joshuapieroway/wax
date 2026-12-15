@@ -215,23 +215,23 @@ export function AlbumPage({
               artist={album.artist}
               cover={album.cover}
               accent={album.accent}
-              className="cover-shadow w-full shrink-0 rounded-[24px] sm:w-[220px] lg:w-[248px]"
+              className="cover-shadow w-full shrink-0 rounded-lg sm:w-[220px] lg:w-[248px]"
               style={
                 coverSize != null
                   ? { width: coverSize, height: coverSize }
                   : undefined
               }
-              rounded="rounded-[24px]"
+              rounded="rounded-lg"
             />
 
             <div ref={infoRef} className="min-w-0 flex-1 pb-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-white/8 px-2.5 py-1 text-[10px] font-semibold tracking-[0.02em] text-on-surface-variant">
+                <span className="rounded-sm bg-surface-container-high px-2.5 py-1 text-label-medium text-on-surface-variant">
                   {album.format}
                 </span>
-                <span className="text-[11px] text-on-surface-variant/50">{album.year}</span>
+                <span className="text-body-small text-on-surface-variant">{album.year}</span>
                 {album.genres.length ? (
-                  <span className="text-[11px] text-on-surface-variant/50">
+                  <span className="text-body-small text-on-surface-variant">
                     {album.genres.join(", ")}
                   </span>
                 ) : null}
@@ -240,11 +240,11 @@ export function AlbumPage({
               <h1 className="mt-2 max-w-[900px] text-balance font-display text-[clamp(2rem,4.7vw,4.1rem)] font-bold leading-[0.97] tracking-[-0.05em] text-on-surface text-shadow-sm sm:mt-3">
                 {album.title}
               </h1>
-              <p className="mt-1.5 font-display text-[17px] font-semibold tracking-tight text-on-surface-variant/85 sm:mt-3">
+              <p className="mt-1.5 font-display text-title-medium text-on-surface-variant sm:mt-3">
                 {album.artist}
               </p>
 
-              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-on-surface-variant/55 sm:mt-5">
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-body-small text-on-surface-variant sm:mt-5">
                 <span className="flex items-center gap-1.5">
                   <Disc3 size={13} />
                   {plural(album.tracks.length, "song")}
@@ -280,18 +280,18 @@ export function AlbumPage({
                   {bestTrack ? (
                     <div className="mb-0.5 hidden w-[196px] shrink-0 space-y-2 pl-5 sm:block">
                       <div>
-                        <p className="text-[9px] text-on-surface-variant/45">
+                        <p className="text-label-small text-on-surface-variant">
                           Best song
                         </p>
                         <p className="mt-0.5 flex items-baseline gap-2">
                           <span
-                            className="min-w-0 truncate text-[13px] font-semibold text-on-surface"
+                            className="min-w-0 truncate text-label-large text-on-surface"
                             title={bestTrack.title}
                           >
                             {bestTrack.title}
                           </span>
                           <span
-                            className="ml-auto shrink-0 font-display text-[13px] font-bold tabular-nums"
+                            className="ml-auto shrink-0 font-display text-label-large font-bold tabular-nums"
                             style={bestTone ? { color: bestTone.text } : undefined}
                           >
                             {bestTrack.rating.toFixed(1)}
@@ -300,18 +300,18 @@ export function AlbumPage({
                       </div>
                       {worstTrack ? (
                         <div>
-                          <p className="text-[9px] text-on-surface-variant/45">
+                          <p className="text-label-small text-on-surface-variant">
                             Worst song
                           </p>
                           <p className="mt-0.5 flex items-baseline gap-2">
                             <span
-                              className="min-w-0 truncate text-[13px] font-semibold text-on-surface"
+                              className="min-w-0 truncate text-label-large text-on-surface"
                               title={worstTrack.title}
                             >
                               {worstTrack.title}
                             </span>
                             <span
-                              className="ml-auto shrink-0 font-display text-[13px] font-bold tabular-nums"
+                              className="ml-auto shrink-0 font-display text-label-large font-bold tabular-nums"
                               style={worstTone ? { color: worstTone.text } : undefined}
                             >
                               {worstTrack.rating.toFixed(1)}
@@ -353,16 +353,16 @@ export function AlbumPage({
         )}
       >
         <section>
-          <div className="overflow-hidden rounded-[24px] bg-surface-container">
+          <div className="overflow-hidden rounded-lg bg-surface-container">
             {album.tracks.length === 0 ? (
               <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-surface-container-high text-on-surface-variant/50">
+                <span className="grid h-12 w-12 place-items-center rounded-full bg-surface-container-high text-on-surface-variant">
                   <FileText size={20} />
                 </span>
-                <h3 className="mt-4 font-display text-base font-bold text-on-surface">
+                <h3 className="mt-4 font-display text-title-medium text-on-surface">
                   No songs yet
                 </h3>
-                <p className="mt-1.5 max-w-xs text-[12px] leading-relaxed text-on-surface-variant/60">
+                <p className="mt-1.5 max-w-xs text-body-medium text-on-surface-variant">
                   Edit this album to add the tracklist, then give each song its own rating.
                 </p>
                 <Button
@@ -377,16 +377,16 @@ export function AlbumPage({
               </div>
             ) : (
               <>
-                <div className="flex items-center justify-between gap-3 border-b border-white/5 px-4 py-2.5 sm:px-5">
+                <div className="flex items-center justify-between gap-3 border-b border-outline-variant px-4 py-3 sm:px-5">
                   <div className="flex min-w-0 items-center gap-2">
                     <ListMusic
                       size={14}
-                      className="shrink-0 text-on-surface-variant/45"
+                      className="shrink-0 text-on-surface-variant"
                     />
-                    <h3 className="text-[12px] font-semibold text-on-surface">
+                    <h3 className="text-title-small text-on-surface">
                       Tracks
                     </h3>
-                    <span className="text-[11px] tabular-nums text-on-surface-variant/40">
+                    <span className="text-body-small tabular-nums text-on-surface-variant">
                       {album.tracks.length}
                     </span>
                   </div>
@@ -396,7 +396,7 @@ export function AlbumPage({
                       options={TRACK_SORTS}
                       onChange={handleTrackSort}
                       label="Sort tracks"
-                      icon={<ArrowUpDown size={13} />}
+                      icon={<ArrowUpDown size={18} />}
                       className="w-[148px]"
                       align="end"
                     />
@@ -420,20 +420,20 @@ export function AlbumPage({
                     key={track.id}
                     ref={track.id === highlightTrackId ? highlightRowRef : undefined}
                     className={cn(
-                      "group grid grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 transition-colors hover:bg-white/[0.025] sm:grid-cols-[36px_minmax(0,1fr)_auto] sm:px-5",
+                      "group grid min-h-14 grid-cols-[32px_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 transition-colors hover:bg-on-surface/6 sm:grid-cols-[36px_minmax(0,1fr)_auto] sm:px-5",
                       flashTrackId === track.id && "track-highlight",
                     )}
                   >
-                    <span className="text-center text-[13px] font-medium tabular-nums text-on-surface-variant/55 transition-colors group-hover:text-on-surface">
+                    <span className="text-center text-body-large font-medium tabular-nums text-on-surface-variant transition-colors group-hover:text-on-surface">
                       {String(trackNumbers.get(track.id) ?? 0).padStart(2, "0")}
                     </span>
                     <div className="min-w-0">
-                      <p className="truncate text-[15px] font-bold text-on-surface">
+                      <p className="truncate text-body-large font-semibold text-on-surface">
                         {track.title}
                       </p>
                     </div>
                     <div className="flex items-center justify-end gap-2.5">
-                      <span className="text-[11px] tabular-nums text-on-surface-variant/45">
+                      <span className="text-body-small tabular-nums text-on-surface-variant">
                         {formatDuration(track.duration)}
                       </span>
                       <ScoreInput
@@ -452,24 +452,24 @@ export function AlbumPage({
 
         {showDetails ? (
           <aside className="space-y-4">
-            <div className="rounded-[24px] bg-surface-container p-5">
+            <div className="rounded-lg bg-surface-container p-5">
               <div className="flex items-center gap-2">
-                <Gauge size={14} className="text-on-surface-variant/60" />
+                <Gauge size={18} className="text-on-surface-variant" />
                 <SectionLabel>Score spread</SectionLabel>
               </div>
               <div className="mt-4 space-y-2.5">
                 {distribution.map((item) => (
                   <div key={item.label} className="flex items-center gap-3">
-                    <span className="w-11 text-[10px] tabular-nums text-on-surface-variant/45">
+                    <span className="w-11 text-body-small tabular-nums text-on-surface-variant">
                       {item.label}
                     </span>
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/6">
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-primary/15">
                       <div
-                        className="h-full rounded-full bg-white/30 transition-all duration-500"
+                        className="h-full rounded-full bg-primary transition-all duration-500"
                         style={{ width: `${(item.count / maxCount) * 100}%` }}
                       />
                     </div>
-                    <span className="w-4 text-right text-[9px] tabular-nums text-on-surface-variant/35">
+                    <span className="w-4 text-right text-body-small tabular-nums text-on-surface-variant">
                       {item.count}
                     </span>
                   </div>
@@ -477,17 +477,17 @@ export function AlbumPage({
               </div>
             </div>
 
-            <div className="rounded-[24px] bg-surface-container p-5">
+            <div className="rounded-lg bg-surface-container p-5">
               <div className="flex items-center gap-2">
-                <FileText size={14} className="text-on-surface-variant/60" />
+                <FileText size={18} className="text-on-surface-variant" />
                 <SectionLabel>Notes</SectionLabel>
               </div>
               {album.notes ? (
-                <p className="mt-3 whitespace-pre-wrap text-[12px] leading-relaxed text-on-surface-variant/75">
+                <p className="mt-3 whitespace-pre-wrap text-body-medium text-on-surface-variant">
                   {album.notes}
                 </p>
               ) : (
-                <p className="mt-3 text-[12px] leading-relaxed text-on-surface-variant/40">
+                <p className="mt-3 text-body-medium text-on-surface-variant">
                   No notes yet. Add a thought or memory when you edit this album.
                 </p>
               )}
@@ -495,61 +495,61 @@ export function AlbumPage({
                 variant="text"
                 size="sm"
                 className="-ml-2 mt-2"
-                icon={<Pencil size={12} />}
+                icon={<Pencil size={16} />}
                 onClick={onEdit}
               >
                 {album.notes ? "Edit notes" : "Add notes"}
               </Button>
             </div>
 
-            <div className="rounded-[24px] bg-surface-container p-5">
+            <div className="rounded-lg bg-surface-container p-5">
               <SectionLabel>Record details</SectionLabel>
               <dl className="mt-3 space-y-3">
                 <div className="flex items-center justify-between gap-4">
-                  <dt className="flex items-center gap-2 text-[10px] text-on-surface-variant/45">
+                  <dt className="flex items-center gap-2 text-body-small text-on-surface-variant">
                     <Tag size={11} />
                     Label
                   </dt>
-                  <dd className="truncate text-[10px] font-medium text-on-surface-variant/75">
+                  <dd className="truncate text-body-small font-medium text-on-surface">
                     {album.label || "—"}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4">
-                  <dt className="flex items-center gap-2 text-[10px] text-on-surface-variant/45">
+                  <dt className="flex items-center gap-2 text-body-small text-on-surface-variant">
                     <Disc3 size={11} />
                     Format
                   </dt>
-                  <dd className="text-[10px] font-medium text-on-surface-variant/75">
+                  <dd className="text-body-small font-medium text-on-surface">
                     {album.format}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4">
-                  <dt className="flex items-center gap-2 text-[10px] text-on-surface-variant/45">
+                  <dt className="flex items-center gap-2 text-body-small text-on-surface-variant">
                     <CalendarDays size={11} />
                     Released
                   </dt>
-                  <dd className="text-[10px] font-medium text-on-surface-variant/75">
+                  <dd className="text-body-small font-medium text-on-surface">
                     {album.year}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4">
-                  <dt className="flex items-center gap-2 text-[10px] text-on-surface-variant/45">
+                  <dt className="flex items-center gap-2 text-body-small text-on-surface-variant">
                     <Clock3 size={11} />
                     Runtime
                   </dt>
-                  <dd className="text-[10px] font-medium text-on-surface-variant/75">
+                  <dd className="text-body-small font-medium text-on-surface">
                     {totalSeconds > 0 ? formatTotalDuration(totalSeconds) : "—"}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4">
-                  <dt className="flex items-center gap-2 text-[10px] text-on-surface-variant/45">
+                  <dt className="flex items-center gap-2 text-body-small text-on-surface-variant">
                     <Gauge size={11} />
                     Song average
                   </dt>
-                  <dd className="text-[10px] font-medium tabular-nums text-on-surface-variant/75">
+                  <dd className="text-body-small font-medium tabular-nums text-on-surface">
                     {average > 0 ? average.toFixed(1) : "—"}
                     {average > 0 ? (
-                      <span className="ml-0.5 text-on-surface-variant/40">/10</span>
+                      <span className="ml-0.5 text-on-surface-variant">/10</span>
                     ) : null}
                   </dd>
                 </div>
@@ -603,7 +603,7 @@ export function AlbumPage({
           </>
         }
       >
-        <div className="rounded-2xl border border-error/15 bg-error/5 p-4 text-[12px] leading-relaxed text-on-surface-variant/70">
+        <div className="rounded-md border border-error bg-error-container p-4 text-body-medium text-on-error-container">
           Consider exporting your library first if you want to keep a copy of these
           ratings.
         </div>

@@ -46,6 +46,7 @@ import { GenreCombobox } from "../components/GenreCombobox";
 import { ScoreBadge, ScoreControl, ScoreInput } from "../components/ScoreRating";
 import {
   Button,
+  Chip,
   FormField,
   IconButton,
   SectionLabel,
@@ -308,7 +309,7 @@ export function CreateAlbumPage({
             <ArrowLeft size={18} />
           </IconButton>
           <div className="min-w-0">
-            <h1 className="truncate font-display text-[16px] font-bold tracking-tight text-on-surface">
+            <h1 className="truncate font-display text-title-medium text-on-surface">
               {editing ? initialAlbum?.title : "Add an album"}
             </h1>
           </div>
@@ -332,13 +333,13 @@ export function CreateAlbumPage({
       <div className="mx-auto mt-8 grid w-full max-w-[1500px] gap-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_330px] lg:px-8">
         <div className="space-y-5">
           {!editing ? (
-            <section className="rounded-[26px] bg-surface-container p-5 sm:p-6">
+            <section className="rounded-md bg-surface-container p-5 sm:p-6">
               <div className="flex items-start gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/6 text-on-surface-variant">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-container-high text-on-surface-variant">
                   <Link size={17} />
                 </span>
                 <div>
-                  <h2 className="font-display text-[16px] font-bold tracking-tight">
+                  <h2 className="font-display text-title-medium">
                     Import from Spotify
                   </h2>
                 </div>
@@ -354,7 +355,7 @@ export function CreateAlbumPage({
                     setSpotifyUrl(e.target.value);
                     if (importError) setImportError("");
                   }}
-                  className={cn(inputClassName, "h-11 flex-1")}
+                  className={cn(inputClassName, "flex-1")}
                 />
                 <Button
                   variant="tonal"
@@ -362,7 +363,7 @@ export function CreateAlbumPage({
                   disabled={importing || !spotifyUrl.trim()}
                   icon={
                     importing ? (
-                      <LoaderCircle className="animate-spin" size={15} />
+                      <LoaderCircle className="animate-spin" size={18} />
                     ) : (
                       <Plus size={15} />
                     )
@@ -373,18 +374,18 @@ export function CreateAlbumPage({
                 </Button>
               </div>
               {importError && (
-                <p className="mt-2 text-[10px] text-error">{importError}</p>
+                <p className="mt-2 text-body-small text-error">{importError}</p>
               )}
             </section>
           ) : null}
 
-          <section className="rounded-[26px] bg-surface-container p-5 sm:p-6">
+          <section className="rounded-md bg-surface-container p-5 sm:p-6">
             <div className="flex items-start gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/6 text-on-surface-variant">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-container-high text-on-surface-variant">
                 <ImagePlus size={17} />
               </span>
               <div>
-                <h2 className="font-display text-[16px] font-bold tracking-tight">
+                <h2 className="font-display text-title-medium">
                   Artwork
                 </h2>
               </div>
@@ -398,7 +399,7 @@ export function CreateAlbumPage({
                   cover={cover}
                   accent={accent}
                   className="w-full"
-                  rounded="rounded-[24px] sm:rounded-2xl"
+                  rounded="rounded-lg"
                 />
               </div>
 
@@ -420,19 +421,19 @@ export function CreateAlbumPage({
                   onDragLeave={() => setDragging(false)}
                   onDrop={onDrop}
                   className={cn(
-                    "flex min-h-[112px] cursor-pointer flex-col items-center justify-center rounded-2xl px-4 py-5 text-center transition-all",
+                    "flex min-h-[124px] cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-outline px-4 py-5 text-center transition-colors",
                     dragging
-                      ? "bg-white/10"
-                      : "bg-surface-container-high/60 hover:bg-surface-container-high",
+                      ? "bg-on-surface/12"
+                      : "bg-surface-container-high hover:bg-surface-container-highest",
                   )}
                 >
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-surface-container-high text-on-surface-variant/65">
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-surface-container-highest text-on-surface-variant">
                     <UploadCloud size={17} />
                   </span>
-                  <p className="mt-2 text-[11px] font-semibold text-on-surface/80">
+                  <p className="mt-2 text-label-large text-on-surface">
                     {cover ? "Replace cover image" : "Drop artwork here, or browse"}
                   </p>
-                  <p className="mt-1 text-[9.5px] text-on-surface-variant/40">
+                  <p className="mt-1 text-body-small text-on-surface-variant">
                     JPG, PNG, WebP, up to 15 MB
                   </p>
                 </div>
@@ -449,11 +450,11 @@ export function CreateAlbumPage({
                 />
 
                 {artworkError ? (
-                  <p className="mt-2 text-[10px] text-error">{artworkError}</p>
+                  <p className="mt-2 text-body-small text-error">{artworkError}</p>
                 ) : null}
 
                 <div className="mt-4">
-                  <span className="text-[10px] text-on-surface-variant/45">Accent</span>
+                  <span className="text-label-large text-on-surface-variant">Accent</span>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     {accents.map((color) => (
                       <button
@@ -463,16 +464,16 @@ export function CreateAlbumPage({
                         aria-pressed={accent === color}
                         onClick={() => setAccent(color)}
                         className={cn(
-                          "h-5 w-5 rounded-full transition-transform hover:scale-110",
+                          "h-6 w-6 rounded-full transition-transform hover:scale-110",
                           accent === color
-                            ? "ring-2 ring-on-surface ring-offset-2 ring-offset-surface-container-low"
-                            : "ring-1 ring-white/10",
+                            ? "ring-2 ring-on-surface ring-offset-2 ring-offset-surface-container"
+                            : "ring-1 ring-outline",
                         )}
                         style={{ backgroundColor: color }}
                       />
                     ))}
-                    <label className="relative ml-0.5 grid h-5 w-5 cursor-pointer place-items-center overflow-hidden rounded-full border border-outline">
-                      <span className="text-[9px] text-on-surface-variant">+</span>
+                    <label className="relative ml-0.5 grid h-6 w-6 cursor-pointer place-items-center overflow-hidden rounded-full border border-outline">
+                      <span className="text-label-small text-on-surface-variant">+</span>
                       <input
                         type="color"
                         value={accent}
@@ -487,9 +488,9 @@ export function CreateAlbumPage({
                   <button
                     type="button"
                     onClick={() => setCover("")}
-                    className="mt-3 flex items-center gap-1 text-[10px] font-medium text-on-surface-variant/45 transition-colors hover:text-error"
+                    className="press state-layer mt-3 flex min-h-10 items-center gap-1.5 rounded-full px-2 text-label-large text-on-surface-variant transition-colors hover:text-error"
                   >
-                    <X size={11} />
+                    <X size={14} />
                     Remove uploaded artwork
                   </button>
                 ) : null}
@@ -497,13 +498,13 @@ export function CreateAlbumPage({
             </div>
           </section>
 
-          <section className="rounded-[26px] bg-surface-container p-5 sm:p-6">
+          <section className="rounded-md bg-surface-container p-5 sm:p-6">
             <div className="flex items-start gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/6 text-on-surface-variant">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-surface-container-high text-on-surface-variant">
                 <Disc3 size={17} />
               </span>
               <div>
-                <h2 className="font-display text-[16px] font-bold tracking-tight">
+                <h2 className="font-display text-title-medium">
                   Details
                 </h2>
               </div>
@@ -550,24 +551,18 @@ export function CreateAlbumPage({
             </div>
 
             <div className="mt-4">
-              <span className="mb-2 block text-[12px] font-semibold text-on-surface-variant">
+              <span className="mb-2 block text-label-large text-on-surface-variant">
                 Format
               </span>
               <div className="flex flex-wrap gap-2">
                 {ALBUM_FORMATS.map((item) => (
-                  <button
+                  <Chip
                     key={item}
-                    type="button"
+                    selected={format === item}
                     onClick={() => setFormat(item)}
-                    className={cn(
-                      "press h-10 rounded-full px-4 text-[12px] font-medium tracking-[0.01em]",
-                      format === item
-                        ? "bg-secondary-container font-semibold text-on-secondary-container"
-                        : "bg-surface-container-high text-on-surface-variant hover:bg-surface-container-highest hover:text-on-surface",
-                    )}
                   >
                     {item}
-                  </button>
+                  </Chip>
                 ))}
               </div>
             </div>
@@ -583,23 +578,23 @@ export function CreateAlbumPage({
             </FormField>
           </section>
 
-          <section className="rounded-[26px] bg-surface-container p-5 sm:p-6">
+          <section className="rounded-md bg-surface-container p-5 sm:p-6">
             <div className="flex flex-wrap items-start gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary-container text-on-secondary-container">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary-container text-on-secondary-container">
                 <Music2 size={17} />
               </span>
               <div className="min-w-0 flex-1">
-                <h2 className="font-display text-[16px] font-bold tracking-tight">
+                <h2 className="font-display text-title-medium">
                   Tracklist
                 </h2>
               </div>
-              <span className="rounded-lg bg-surface-container-high px-2.5 py-1.5 text-[10px] tabular-nums text-on-surface-variant/50">
+              <span className="rounded-sm bg-surface-container-high px-3 py-1.5 text-label-medium tabular-nums text-on-surface-variant">
                 {filledTracks} songs, {runtime > 0 ? formatTotalDuration(runtime) : "0 min"}
               </span>
             </div>
 
             <div className="mt-5 space-y-2">
-              <div className="grid grid-cols-[20px_minmax(0,1fr)_62px_76px_28px] items-center gap-1.5 px-1 pb-1 text-[9px] font-semibold text-on-surface-variant/40 sm:grid-cols-[28px_minmax(0,1fr)_96px_128px_32px] sm:gap-3">
+              <div className="grid grid-cols-[20px_minmax(0,1fr)_62px_76px_28px] items-center gap-1.5 px-1 pb-2 text-label-small text-on-surface-variant sm:grid-cols-[28px_minmax(0,1fr)_96px_128px_32px] sm:gap-3">
                 <span className="text-center">#</span>
                 <span>Song title</span>
                 <span>Length</span>
@@ -609,10 +604,10 @@ export function CreateAlbumPage({
               {tracks.map((track, index) => (
                 <div
                   key={track.id}
-                  className="group grid grid-cols-[20px_minmax(0,1fr)_62px_76px_28px] items-center gap-1.5 rounded-[16px] px-1 py-1 transition-colors hover:bg-white/[0.02] sm:grid-cols-[28px_minmax(0,1fr)_96px_128px_32px] sm:gap-3"
+                  className="group grid grid-cols-[20px_minmax(0,1fr)_62px_76px_28px] items-center gap-1.5 rounded-sm px-1 py-1 transition-colors hover:bg-on-surface/6 sm:grid-cols-[28px_minmax(0,1fr)_96px_128px_32px] sm:gap-3"
                 >
                   <div className="flex flex-col items-center gap-0.5">
-                    <span className="text-[11px] font-medium tabular-nums text-on-surface-variant/50">
+                    <span className="text-label-medium tabular-nums text-on-surface-variant">
                       {String(index + 1).padStart(2, "0")}
                     </span>
                   </div>
@@ -621,7 +616,7 @@ export function CreateAlbumPage({
                     onChange={(event) => updateTrack(track.id, { title: event.target.value })}
                     placeholder={`Track ${index + 1}`}
                     aria-label={`Track ${index + 1} title`}
-                    className="h-9 w-full rounded-lg border border-transparent bg-transparent px-2.5 text-[13px] font-medium text-on-surface outline-none transition-colors placeholder:text-on-surface-variant/30 hover:border-white/8 hover:bg-surface-container-lowest/60 focus:border-primary/40 focus:bg-surface-container-lowest"
+                    className="h-12 w-full rounded-xs border border-transparent bg-transparent px-2.5 text-body-large font-medium text-on-surface outline-none transition-colors placeholder:text-on-surface-variant hover:border-outline hover:bg-surface-container-lowest focus:border-primary focus:bg-surface-container-lowest"
                   />
                   <input
                     value={track.duration}
@@ -630,7 +625,7 @@ export function CreateAlbumPage({
                     }
                     placeholder="3:45"
                     aria-label={`Track ${index + 1} length`}
-                    className="h-9 w-full rounded-lg border border-transparent bg-transparent px-2 text-center text-[11px] tabular-nums text-on-surface-variant/70 outline-none transition-colors placeholder:text-on-surface-variant/25 hover:border-white/8 hover:bg-surface-container-lowest/60 focus:border-primary/40 focus:bg-surface-container-lowest"
+                    className="h-12 w-full rounded-xs border border-transparent bg-transparent px-2 text-center text-body-medium tabular-nums text-on-surface-variant outline-none transition-colors placeholder:text-on-surface-variant hover:border-outline hover:bg-surface-container-lowest focus:border-primary focus:bg-surface-container-lowest"
                   />
                   <div className="flex justify-center">
                     <ScoreInput
@@ -647,27 +642,27 @@ export function CreateAlbumPage({
                         aria-label="Move track up"
                         disabled={index === 0}
                         onClick={() => moveTrack(index, -1)}
-                        className="grid h-3.5 w-4 place-items-center rounded text-on-surface-variant/35 hover:text-on-surface disabled:opacity-20"
+                        className="grid h-5 w-6 place-items-center rounded-xs text-on-surface-variant hover:text-on-surface disabled:opacity-38"
                       >
-                        <ArrowUp size={9} />
+                        <ArrowUp size={12} />
                       </button>
                       <button
                         type="button"
                         aria-label="Move track down"
                         disabled={index === tracks.length - 1}
                         onClick={() => moveTrack(index, 1)}
-                        className="grid h-3.5 w-4 place-items-center rounded text-on-surface-variant/35 hover:text-on-surface disabled:opacity-20"
+                        className="grid h-5 w-6 place-items-center rounded-xs text-on-surface-variant hover:text-on-surface disabled:opacity-38"
                       >
-                        <ArrowDown size={9} />
+                        <ArrowDown size={12} />
                       </button>
                     </div>
                     <button
                       type="button"
                       aria-label={`Remove track ${index + 1}`}
                       onClick={() => removeTrack(track.id)}
-                      className="grid h-7 w-7 place-items-center rounded-full text-on-surface-variant/35 opacity-100 transition-all hover:bg-error/10 hover:text-error sm:opacity-0 sm:group-hover:opacity-100"
+                      className="press state-layer grid h-10 w-10 place-items-center rounded-full text-on-surface-variant opacity-100 transition-colors hover:text-error sm:opacity-0 sm:group-hover:opacity-100"
                     >
-                      <Trash2 size={13} />
+                      <Trash2 size={16} />
                     </button>
                   </div>
                 </div>
@@ -687,17 +682,17 @@ export function CreateAlbumPage({
             </div>
           </section>
 
-          <section className="rounded-[26px] bg-surface-container p-5 sm:p-6">
+          <section className="rounded-md bg-surface-container p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-4">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-white/6 text-on-surface-variant">
+              <span className="grid h-10 w-10 place-items-center rounded-full bg-surface-container-high text-on-surface-variant">
                 <Gauge size={18} />
               </span>
               <div className="min-w-0 flex-1">
-                <h2 className="font-display text-[16px] font-bold tracking-tight">
+                <h2 className="font-display text-title-medium">
                   Your album score
                 </h2>
               </div>
-              <span className="rounded-lg bg-surface-container-high px-2.5 py-1.5 text-[10px] font-medium text-on-surface-variant/55">
+              <span className="rounded-sm bg-surface-container-high px-3 py-1.5 text-label-medium text-on-surface-variant">
                 {rating > 0 ? ratingLabel(rating) : "Not rated"}
               </span>
             </div>
@@ -709,7 +704,7 @@ export function CreateAlbumPage({
             />
           </section>
 
-          <div className="flex items-center justify-end gap-4 rounded-[24px] bg-surface-container-low/60 px-5 py-4">
+          <div className="flex items-center justify-end gap-4 rounded-md bg-surface-container-low px-5 py-4">
             <Button
               type="submit"
               variant="filled"
@@ -724,34 +719,34 @@ export function CreateAlbumPage({
 
         <aside className="hidden lg:block">
           <div className="sticky top-[92px] space-y-4">
-            <div className="rounded-[28px] bg-surface-container p-4">
+            <div className="rounded-lg bg-surface-container p-4">
               <div className="mb-3 flex items-center justify-between">
                 <SectionLabel>Live preview</SectionLabel>
-                <Sparkles size={13} className="text-on-surface-variant/40" />
+                <Sparkles size={18} className="text-on-surface-variant" />
               </div>
-              <div className="overflow-hidden rounded-[18px] bg-surface-container-lowest p-3">
+              <div className="overflow-hidden rounded-md bg-surface-container-lowest p-3">
                 <AlbumCover
                   title={title || "Untitled album"}
                   artist={artist || "Unknown artist"}
                   cover={cover}
                   accent={accent}
                   className="cover-shadow w-full"
-                  rounded="rounded-[18px]"
+                  rounded="rounded-md"
                 />
                 <div className="mt-3.5 px-1">
-                  <p className="truncate font-display text-[16px] font-bold leading-tight text-on-surface">
+                  <p className="truncate font-display text-title-medium text-on-surface">
                     {title || "Untitled album"}
                   </p>
-                  <p className="mt-0.5 truncate text-[11px] text-on-surface-variant/55">
+                  <p className="mt-0.5 truncate text-body-small text-on-surface-variant">
                     {artist || "Unknown artist"}, {year || "—"}
                   </p>
                   <div className="mt-3 flex items-center justify-between pt-3">
-                    <div className="flex items-center gap-1.5 text-[9.5px] text-on-surface-variant/45">
-                      <Music2 size={11} />
+                    <div className="flex items-center gap-1.5 text-label-small text-on-surface-variant">
+                      <Music2 size={14} />
                       {plural(filledTracks, "song")}
                       {runtime > 0 ? (
                         <>
-                          <Clock3 size={10} />
+                          <Clock3 size={14} />
                           {formatTotalDuration(runtime)}
                         </>
                       ) : null}
@@ -759,7 +754,7 @@ export function CreateAlbumPage({
                     {rating > 0 ? (
                       <ScoreBadge value={rating} showSuffix />
                     ) : (
-                      <span className="text-[9px] text-on-surface-variant/30">
+                      <span className="text-label-small text-on-surface-variant">
                         Unrated
                       </span>
                     )}

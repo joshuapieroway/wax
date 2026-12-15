@@ -225,7 +225,9 @@ function rotateHue(hex: string, degrees: number) {
  * hue instead of flat black, so the controls keep their contrast.
  */
 function onColor(hex: string) {
-  return luminance(hex) > 0.42 ? mix(hex, "#05080a", 14) : "#f5faf8";
+  // Contrast parity: dark text wins above the luminance where white and black
+  // reach the same ratio (~0.18), matching M3's tone-20-on-tone-80 pairs.
+  return luminance(hex) > 0.18 ? mix(hex, "#05080a", 14) : "#f5faf8";
 }
 
 function applyPalette(palette?: WaxPalette | null) {
@@ -266,12 +268,14 @@ function applyPalette(palette?: WaxPalette | null) {
   const onSurfaceVariant = resolve(palette?.onSurfaceVariant, base.inkSecondary);
   const inverseSurface = resolve(palette?.inverseSurface, base.ink);
   const inverseOnSurface = resolve(palette?.inverseOnSurface, surface);
-  const outline = resolve(palette?.outline, tint(base.line, 16));
-  const outlineVariant = resolve(palette?.outlineVariant, tint(base.lineSoft, 12));
   // Pixel's accent2/accent3 become the secondary and tertiary roles; on the
   // web we derive a harmonious third hue from the accent instead.
   const secondary = normalizeAccent(palette?.secondary) ?? base.inkSecondary;
   const tertiary = normalizeAccent(palette?.tertiary) ?? rotateHue(accent, 46);
+  // Outline boundaries need 3:1 against the surface; outline-variant stays a
+  // quiet divider color on the same tonal family.
+  const outline = resolve(palette?.outline, mix(secondary, surface, 42));
+  const outlineVariant = resolve(palette?.outlineVariant, mix(secondary, surface, 16));
 
   set("--color-surface", surface);
   set("--color-surface-dim", surfaceDim);
@@ -296,10 +300,13 @@ function applyPalette(palette?: WaxPalette | null) {
   set("--color-on-primary-container", accentBright);
   set("--color-primary-fixed", accentBright);
   set("--color-primary-fixed-dim", accent);
+  set("--color-inverse-primary", mix(accent, "#000000", 45));
 
   set("--color-secondary", secondary);
   set("--color-on-secondary", onColor(secondary));
-  set("--color-secondary-container", mix(secondary, surface, 16));
+  // Selected chips and navigation indicators need to read as a container
+  // against the surface, not disappear into it.
+  set("--color-secondary-container", mix(secondary, surface, 28));
   set("--color-on-secondary-container", lighten(secondary, 30));
 
   set("--color-tertiary", tertiary);
