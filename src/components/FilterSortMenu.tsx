@@ -168,7 +168,7 @@ export function FilterSortMenu<F extends string, S extends string>({
         <div
           role="menu"
           aria-label={label}
-          className="dropdown-enter absolute right-0 top-full z-50 mt-2 w-full overflow-hidden rounded-xs border border-outline-variant bg-surface-container p-2 shadow-m3-2"
+          className="dropdown-enter absolute right-0 top-full z-50 mt-2 w-full overflow-hidden rounded-xl border border-outline-variant bg-surface-container p-2 shadow-m3-2"
         >
           {menuOptions.map((option, index) => {
             const isSelected =
@@ -198,7 +198,7 @@ export function FilterSortMenu<F extends string, S extends string>({
                   onMouseEnter={() => setActiveIndex(index)}
                   onClick={() => choose(index)}
                   className={cn(
-                    "press state-layer flex h-12 w-full items-center gap-2 rounded-xs px-3 text-left text-label-large",
+                    "press state-layer flex h-12 w-full items-center gap-2 rounded-full px-3 text-left text-label-large",
                     isActive
                       ? "bg-on-surface/8 text-on-surface"
                       : "text-on-surface-variant",

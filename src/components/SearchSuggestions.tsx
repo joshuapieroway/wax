@@ -16,7 +16,7 @@ interface TrackHit {
 }
 
 const rowClass =
-  "press state-layer flex min-h-12 w-full items-center gap-2.5 rounded-xs px-2 py-2 text-left focus-visible:outline-none";
+  "press state-layer flex min-h-12 w-full items-center gap-2.5 rounded-full px-3 py-2 text-left focus-visible:outline-none";
 
 /** Album and song matches shown under the search field while typing. */
 export function SearchSuggestions({
@@ -58,7 +58,7 @@ export function SearchSuggestions({
     <div
       role="region"
       aria-label="Search suggestions"
-      className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-xs border border-outline-variant bg-surface-container p-2 shadow-m3-2 sm:left-auto sm:mt-2 sm:w-[calc(100vw-8.5rem)] sm:max-w-[360px]"
+      className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-xl border border-outline-variant bg-surface-container p-2 shadow-m3-2 sm:left-auto sm:mt-2 sm:w-[calc(100vw-8.5rem)] sm:max-w-[360px]"
     >
       <div className="max-h-[min(60vh,420px)] overflow-y-auto overscroll-contain">
         {empty ? (

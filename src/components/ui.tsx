@@ -301,7 +301,7 @@ export function Select<T extends string>({
           aria-label={label}
           aria-activedescendant={`${menuId}-${activeIndex}`}
           className={cn(
-            "dropdown-enter absolute top-full z-50 mt-2 w-full overflow-hidden rounded-xs border border-outline-variant bg-surface-container p-2 shadow-m3-2",
+            "dropdown-enter absolute top-full z-50 mt-2 w-full overflow-hidden rounded-xl border border-outline-variant bg-surface-container p-2 shadow-m3-2",
             align === "end" ? "right-0" : "left-0",
           )}
         >
@@ -319,7 +319,7 @@ export function Select<T extends string>({
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => choose(index)}
                 className={cn(
-                  "press state-layer flex h-12 w-full items-center gap-2 rounded-xs px-3 text-left text-label-large",
+                  "press state-layer flex h-12 w-full items-center gap-2 rounded-full px-3 text-left text-label-large",
                   isActive
                     ? "bg-on-surface/8 text-on-surface"
                     : "text-on-surface-variant",
